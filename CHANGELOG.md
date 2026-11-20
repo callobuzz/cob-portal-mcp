@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-20
+
+Follows the portal screens of 20 Nov 2026: optional holidays chosen and finalized once, the set-up items, the profile photo with approval, and the hiring flow SV decided.
+
+### Added
+
+- `read_holiday_picks` (scope `records:read`, read area `holiday_picks`): one person's fixed and optional holidays of a year, the state of each day, the quota, used and the finalize record (`person`, `year`). Own and the people below, everyone with `leave:view`. One page.
+- `read_setup_items` (scope `records:read`, read area `setup_items`): the set-up items of the key's own person, and for the admin's key the admin set-up list too. Never another person's items. One page.
+
+### Changed
+
+- `read_applications` names the new fields: `screening` (effective value and its source), `owner`, `stageOwners`, `hold`, `decidedMessage` and `accountClosed`.
+- `read_people` names `hasPhoto` and `photoWaiting` (never the photo or a link); `read_rounds` names `screening`.
+- `list_change_areas` and `draft_changes` say: a `rounds` item takes `screening`; rejection messages are settings; offers, negotiation amounts, the ops invite, a recorded signed letter and Make an employee are for the admin's key and `hiring:offers` only; a person chooses and finalizes optional holidays once, and staff (never for themselves, the admin exempt) may pick, remove, reopen and give a passed day.
 ## [0.9.0] - 2026-11-20
 
 Follows the portal's one system (M33): the employment type's pay kind (`marks` or `hours`) is the one trigger of pay.

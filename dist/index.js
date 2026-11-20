@@ -1,6 +1,6 @@
 // src/core.ts
 import { randomUUID } from "crypto";
-var VERSION = "0.9.0";
+var VERSION = "0.10.0";
 var DEFAULT_TIMEOUT_MS = 3e4;
 var PortalError = class extends Error {
   constructor(message, status) {
@@ -425,7 +425,8 @@ var FLOW = "This tool never changes the portal. A change is only drafted: nothin
 var NOT_READY = "This part of the portal cannot be changed by draft yet.";
 var ADMIN_ONLY_AREAS = "offers, access_roles, access_presets, access_holdings, person_access, worktime_rules, employment_types, people_add, past_days and salary_structures";
 var ONE_SYSTEM = " ONE SYSTEM: the employment type decides how a person is paid; its pay kind is marks or hours. Choose the type by its payKind: read_new_person_choices gives each type with payKind and payKindMeans (freelancer is hours by default). employment_types (admin key only) creates, changes or archives a type: key, name, payKind, sortOrder and the switches wallet, checkin, shift, leave, payroll, overtime and probation; target the type key. A payKind change moves every person who holds the type (the line says how many). people_add takes no $ref to a new type: approve the type first, then add the person in a later set. read_employment_types reads the types. A permanent (marks) person is paid by the mark of each day (P, A, HD, WO, H or a leave code); hours never cut the salary. An hourly (hours) person has no marks and is paid by the hour into the wallet (read_wallet_hours). Overtime and work on an off day count only inside an approved overtime window (a work time card of kind extra_window, decided in the portal). A day is entered by draft only in past_days (admin key only, any day up to today, target <personId>|YYYY-MM-DD): kind present with minutes (or inAt and outAt) or kind absent, and a note. For a marks person the approved item marks the day present or absent and keeps the hours as evidence; for an hours person it enters the hours paid that day, by agreement. A key never decides a mark or a card itself: the day is marked only when a person approves the item, and a half day, leave, a weekly off or overtime is decided in the portal (a weekly off: a roster_plans item). An offer for an hours type carries fields.employment_type and fields.hourly_rate_paise (paise per hour, Rs 500 an hour is 50000), with no monthly pay; for a marks type leave hourly_rate_paise empty. There is no worktime.mode, no start day, no pay basis, no week target and no month close: never draft them.";
-var DRAFT_FACTS = ` FIELDS: people_add takes fullName, email, type, and optionally jobRole, manager (the id or email of the manager), joinedOn (IST YYYY-MM-DD) and invite. After people_add, a people item for that person takes designation, department and grade only (the job role is set by people_add; a later role move is drafted in role_changes). A shift create needs name, breakMin, halfDayMin, fullDayMin, overtimeAfterMin and overtimeRoundMin, all in minutes, and startMin and endMin in minutes from IST midnight unless it has parts. A pattern assignment takes patternId, one of personId, managerPersonId or jobRoleId, and startsOn (IST YYYY-MM-DD) or fromJoiningDay: true (one person, also a person added earlier in the same set). TARGETS WITH A DAY: past_days and roster_plans take "<personId>|YYYY-MM-DD"; for a person added earlier in the same set write "$ref:<name>|YYYY-MM-DD". offers takes "person:<id or email>" or "person:$ref:<name>". The shift ids of roster_plans and patterns come from read_shifts. ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that. LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute.` + ONE_SYSTEM;
+var HIRING_FACTS = " SCREENING: a rounds item takes screening on (staff approve, pass the phone stage and open the technical round for each candidate) or off (the candidate goes alone from applying to the technical round); left out, the round keeps its choice, else the setting rounds.screening_default. Staff can still switch one application on or off in the portal; read_applications shows the effective value and where it comes from. REJECTION MESSAGES are settings (decision.reject_text, stages.reject_text, apply.rule_reject_intro, apply.rule_reject_closed, phone.reject_text, phone.missed_text, call.closed_body): change the words with a settings item, never per candidate. MONEY IN HIRING: offers, a negotiation answer with an amount, the ops invite after agreement, recording a signed letter and Make an employee are for the admin's key and holders of hiring:offers only; a key never issues an offer or sends an invite. OPTIONAL HOLIDAYS: each person chooses their optional holidays and finalizes the year once, in the portal (no approval). Staff (the admin, leave:adjust or the person's leave approver; never for themselves, the admin exempt) may pick, remove, reopen a year with a reason and give a passed day, in the portal. A key never picks or finalizes; read_holiday_picks reads the state.";
+var DRAFT_FACTS = ` FIELDS: people_add takes fullName, email, type, and optionally jobRole, manager (the id or email of the manager), joinedOn (IST YYYY-MM-DD) and invite. After people_add, a people item for that person takes designation, department and grade only (the job role is set by people_add; a later role move is drafted in role_changes). A shift create needs name, breakMin, halfDayMin, fullDayMin, overtimeAfterMin and overtimeRoundMin, all in minutes, and startMin and endMin in minutes from IST midnight unless it has parts. A pattern assignment takes patternId, one of personId, managerPersonId or jobRoleId, and startsOn (IST YYYY-MM-DD) or fromJoiningDay: true (one person, also a person added earlier in the same set). TARGETS WITH A DAY: past_days and roster_plans take "<personId>|YYYY-MM-DD"; for a person added earlier in the same set write "$ref:<name>|YYYY-MM-DD". offers takes "person:<id or email>" or "person:$ref:<name>". The shift ids of roster_plans and patterns come from read_shifts. ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that. LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute.` + ONE_SYSTEM + HIRING_FACTS;
 async function readyOr(run) {
   try {
     return await run();
@@ -655,7 +656,7 @@ var ALL_TOOLS = [
   stateTool(
     "read_people",
     "Read people and their roles",
-    "people: name, id, main job role, extra job roles, responsibilities, designation and manager",
+    "people: name, id, main job role, extra job roles, responsibilities, designation, manager, and the profile photo as a state only: hasPhoto (an approved photo) and photoWaiting (an upload that waits for approval), never the photo or a link",
     "people",
     {
       person: z.string().min(1).optional().describe("One person: the id, from an earlier read."),
@@ -663,7 +664,12 @@ var ALL_TOOLS = [
     },
     (i) => ({ person: i.person, q: i.search })
   ),
-  stateTool("read_rounds", "Read hiring rounds", "hiring rounds", "rounds"),
+  stateTool(
+    "read_rounds",
+    "Read hiring rounds",
+    "hiring rounds, each with screening: on (staff screen each candidate) or off (the candidate goes alone from applying to the technical round). A rounds item may change screening",
+    "rounds"
+  ),
   stateTool("read_leave_types", "Read leave types", "leave types", "leave_types"),
   stateTool(
     "read_leave_policies",
@@ -674,7 +680,7 @@ var ALL_TOOLS = [
   stateTool(
     "read_offers",
     "Read offer letters",
-    "offer letters (draft, sent, accepted) with their fields, and for one person the editor's defaults from the employee record. Money is in paise (100 paise = Rs 1). An offer names its employment_type; for a type whose pay kind is hours it carries hourly_rate_paise (paise per hour) and no monthly pay, and on accept the rate becomes the wallet rate from the joining day. Only the admin's key can read them",
+    "offer letters (draft, sent, accepted) with their fields, and for one person the editor's defaults from the employee record. Money is in paise (100 paise = Rs 1). An offer names its employment_type; for a type whose pay kind is hours it carries hourly_rate_paise (paise per hour) and no monthly pay, and on accept the rate becomes the wallet rate from the joining day. Only the admin's key can read them. Offers, negotiation amounts, the ops invite, recording a signed letter and Make an employee are for the admin's key and holders of hiring:offers only",
     "offers",
     {
       person: z.string().min(1).optional().describe("One person: id or email. Adds the defaults for a new offer."),
@@ -728,7 +734,7 @@ var ALL_TOOLS = [
   stateTool(
     "read_holidays",
     "Read holidays",
-    "holidays (days in IST YYYY-MM-DD)",
+    "holidays (days in IST YYYY-MM-DD). What one person chose of the optional days: read_holiday_picks",
     "holidays",
     { year: z.number().int().min(2e3).max(2100).optional().describe("The year. Left out: this year.") },
     (i) => ({ year: i.year })
@@ -870,12 +876,37 @@ var ALL_TOOLS = [
     round: uuid.optional().describe("One hiring round id."),
     status: z.string().min(1).optional().describe("One application status, like applied or approved.")
   }),
-  recordTool("read_applications", "Read applications", "hiring applications", "applications", {
-    id: uuid.optional().describe("One application id."),
-    person: uuid.optional().describe("One person id."),
-    round: uuid.optional().describe("One hiring round id."),
-    status: z.string().min(1).optional().describe("One application status.")
-  }),
+  recordTool(
+    "read_applications",
+    "Read applications",
+    "hiring applications, each with screening (effective on or off, and from: application, round or setting), owner (id, name, how: given, shared, taken_over or first_round), stageOwners, hold (who works on it now, and until when; null when free), decidedMessage (the words the candidate was told when not taken forward; the texts are settings) and accountClosed (the candidate closed their sign-in after a rejection, or it closed by itself)",
+    "applications",
+    {
+      id: uuid.optional().describe("One application id."),
+      person: uuid.optional().describe("One person id."),
+      round: uuid.optional().describe("One hiring round id."),
+      status: z.string().min(1).optional().describe("One application status.")
+    },
+    { peopleText: true }
+  ),
+  recordTool(
+    "read_holiday_picks",
+    "Read optional holidays of a person",
+    "the holidays of one person and one calendar year as the person sees them: each day (day, name, kind fixed or optional, dateStatus confirmed or expected, state fixed, before_joining, passed, held, open or closed, why, offToday), and beside the items the quota, used, picksOpen, open, locked and final (finalizedAt, finalizedBy, live, reopenedAt, reopenedBy, reopenReason). The person chooses and finalizes the year once; staff (never for themselves, the admin exempt) may pick, remove, reopen and give a passed day in the portal. Own and the people below, everyone with leave:view",
+    "holiday_picks",
+    {
+      person: uuid.optional().describe("One person id. Left out: your own."),
+      year: z.number().int().min(2e3).max(2200).optional().describe("The calendar year. Left out: this year (IST).")
+    },
+    { units: "Days are IST YYYY-MM-DD.", peopleText: true }
+  ),
+  recordTool(
+    "read_setup_items",
+    "Read my set-up items",
+    "the set-up items of the key's own person (My setup and the to-do cards of My work), each with key, list (mine; for the admin's key also admin, the admin set-up list), group, title, done, note, required and href. Never another person's items",
+    "setup_items",
+    {}
+  ),
   recordTool(
     "read_leave_balances",
     "Read leave balances",

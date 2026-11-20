@@ -228,6 +228,16 @@ export const ONE_SYSTEM =
 	" There is no worktime.mode, no start day, no pay basis, no week target and no month close: never draft them.";
 
 /**
+ * The hiring flow and the optional holidays SV decided on 20 Nov 2026 (portal/CLAUDE.md "Hiring flow decisions" and
+ * "Optional holidays"): what a key may draft, and what only a person does in the portal.
+ */
+export const HIRING_FACTS =
+	" SCREENING: a rounds item takes screening on (staff approve, pass the phone stage and open the technical round for each candidate) or off (the candidate goes alone from applying to the technical round); left out, the round keeps its choice, else the setting rounds.screening_default. Staff can still switch one application on or off in the portal; read_applications shows the effective value and where it comes from." +
+	" REJECTION MESSAGES are settings (decision.reject_text, stages.reject_text, apply.rule_reject_intro, apply.rule_reject_closed, phone.reject_text, phone.missed_text, call.closed_body): change the words with a settings item, never per candidate." +
+	" MONEY IN HIRING: offers, a negotiation answer with an amount, the ops invite after agreement, recording a signed letter and Make an employee are for the admin's key and holders of hiring:offers only; a key never issues an offer or sends an invite." +
+	" OPTIONAL HOLIDAYS: each person chooses their optional holidays and finalizes the year once, in the portal (no approval). Staff (the admin, leave:adjust or the person's leave approver; never for themselves, the admin exempt) may pick, remove, reopen a year with a reason and give a passed day, in the portal. A key never picks or finalizes; read_holiday_picks reads the state.";
+
+/**
  * What an agent needed in the dress rehearsal (19 Nov 2026) and did not have: the fields a first draft gets wrong, the
  * shape of a target with a day, the read tool of the shift ids, the call limit and the admin-only areas.
  */
@@ -240,7 +250,8 @@ const DRAFT_FACTS =
 	" The shift ids of roster_plans and patterns come from read_shifts." +
 	` ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that.` +
 	" LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute." +
-	ONE_SYSTEM;
+	ONE_SYSTEM +
+	HIRING_FACTS;
 
 /** A 404 not_ready from the portal means the area has no draft support yet: say so in plain words. */
 async function readyOr<T>(run: () => Promise<T>): Promise<T> {
@@ -555,7 +566,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	stateTool(
 		"read_people",
 		"Read people and their roles",
-		"people: name, id, main job role, extra job roles, responsibilities, designation and manager",
+		"people: name, id, main job role, extra job roles, responsibilities, designation, manager, and the profile photo as a state only: hasPhoto (an approved photo) and photoWaiting (an upload that waits for approval), never the photo or a link",
 		"people",
 		{
 			person: z.string().min(1).optional().describe("One person: the id, from an earlier read."),
@@ -563,7 +574,12 @@ export const ALL_TOOLS: AnyTool[] = [
 		},
 		(i) => ({ person: i.person as string | undefined, q: i.search as string | undefined }),
 	),
-	stateTool("read_rounds", "Read hiring rounds", "hiring rounds", "rounds"),
+	stateTool(
+		"read_rounds",
+		"Read hiring rounds",
+		"hiring rounds, each with screening: on (staff screen each candidate) or off (the candidate goes alone from applying to the technical round). A rounds item may change screening",
+		"rounds",
+	),
 	stateTool("read_leave_types", "Read leave types", "leave types", "leave_types"),
 	stateTool(
 		"read_leave_policies",
@@ -574,7 +590,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	stateTool(
 		"read_offers",
 		"Read offer letters",
-		"offer letters (draft, sent, accepted) with their fields, and for one person the editor's defaults from the employee record. Money is in paise (100 paise = Rs 1). An offer names its employment_type; for a type whose pay kind is hours it carries hourly_rate_paise (paise per hour) and no monthly pay, and on accept the rate becomes the wallet rate from the joining day. Only the admin's key can read them",
+		"offer letters (draft, sent, accepted) with their fields, and for one person the editor's defaults from the employee record. Money is in paise (100 paise = Rs 1). An offer names its employment_type; for a type whose pay kind is hours it carries hourly_rate_paise (paise per hour) and no monthly pay, and on accept the rate becomes the wallet rate from the joining day. Only the admin's key can read them. Offers, negotiation amounts, the ops invite, recording a signed letter and Make an employee are for the admin's key and holders of hiring:offers only",
 		"offers",
 		{
 			person: z.string().min(1).optional().describe("One person: id or email. Adds the defaults for a new offer."),
@@ -628,7 +644,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	stateTool(
 		"read_holidays",
 		"Read holidays",
-		"holidays (days in IST YYYY-MM-DD)",
+		"holidays (days in IST YYYY-MM-DD). What one person chose of the optional days: read_holiday_picks",
 		"holidays",
 		{ year: z.number().int().min(2000).max(2100).optional().describe("The year. Left out: this year.") },
 		(i) => ({ year: i.year as number | undefined }),
@@ -782,12 +798,37 @@ export const ALL_TOOLS: AnyTool[] = [
 		round: uuid.optional().describe("One hiring round id."),
 		status: z.string().min(1).optional().describe("One application status, like applied or approved."),
 	}),
-	recordTool("read_applications", "Read applications", "hiring applications", "applications", {
-		id: uuid.optional().describe("One application id."),
-		person: uuid.optional().describe("One person id."),
-		round: uuid.optional().describe("One hiring round id."),
-		status: z.string().min(1).optional().describe("One application status."),
-	}),
+	recordTool(
+		"read_applications",
+		"Read applications",
+		"hiring applications, each with screening (effective on or off, and from: application, round or setting), owner (id, name, how: given, shared, taken_over or first_round), stageOwners, hold (who works on it now, and until when; null when free), decidedMessage (the words the candidate was told when not taken forward; the texts are settings) and accountClosed (the candidate closed their sign-in after a rejection, or it closed by itself)",
+		"applications",
+		{
+			id: uuid.optional().describe("One application id."),
+			person: uuid.optional().describe("One person id."),
+			round: uuid.optional().describe("One hiring round id."),
+			status: z.string().min(1).optional().describe("One application status."),
+		},
+		{ peopleText: true },
+	),
+	recordTool(
+		"read_holiday_picks",
+		"Read optional holidays of a person",
+		"the holidays of one person and one calendar year as the person sees them: each day (day, name, kind fixed or optional, dateStatus confirmed or expected, state fixed, before_joining, passed, held, open or closed, why, offToday), and beside the items the quota, used, picksOpen, open, locked and final (finalizedAt, finalizedBy, live, reopenedAt, reopenedBy, reopenReason). The person chooses and finalizes the year once; staff (never for themselves, the admin exempt) may pick, remove, reopen and give a passed day in the portal. Own and the people below, everyone with leave:view",
+		"holiday_picks",
+		{
+			person: uuid.optional().describe("One person id. Left out: your own."),
+			year: z.number().int().min(2000).max(2200).optional().describe("The calendar year. Left out: this year (IST)."),
+		},
+		{ units: "Days are IST YYYY-MM-DD.", peopleText: true },
+	),
+	recordTool(
+		"read_setup_items",
+		"Read my set-up items",
+		"the set-up items of the key's own person (My setup and the to-do cards of My work), each with key, list (mine; for the admin's key also admin, the admin set-up list), group, title, done, note, required and href. Never another person's items",
+		"setup_items",
+		{},
+	),
 	recordTool(
 		"read_leave_balances",
 		"Read leave balances",

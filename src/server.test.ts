@@ -79,6 +79,8 @@ const RECORD_READ = [
 	"read_no_window_people",
 	"read_candidates",
 	"read_applications",
+	"read_holiday_picks",
+	"read_setup_items",
 	"read_leave_balances",
 	"read_leave_requests",
 	"read_attendance_days",
@@ -370,6 +372,48 @@ describe("change tools (M26)", () => {
 		expect(ALL_TOOLS.find((t) => t.name === "read_wallet_hours")?.description).toContain("paise");
 	});
 
+	it("0.10.0: the holiday picks and set-up reads call their areas; the texts name the new fields and rules", async () => {
+		const { client, calls } = await connect(["records:read"]);
+		await client.callTool({ name: "read_holiday_picks", arguments: { person: ID, year: 2027, limit: 5 } });
+		await client.callTool({ name: "read_setup_items", arguments: {} });
+		const [h, s] = calls as [Call, Call];
+		expect(h.url.pathname).toBe("/api/v1/state/holiday_picks");
+		expect([h.url.searchParams.get("person"), h.url.searchParams.get("year"), h.url.searchParams.get("limit")]).toEqual(
+			[ID, "2027", "5"],
+		);
+		expect(s.url.pathname).toBe("/api/v1/state/setup_items");
+		const bad = await client.callTool({ name: "read_holiday_picks", arguments: { year: 27 } });
+		expect(bad.isError).toBe(true);
+		expect(calls).toHaveLength(2);
+		const d = (n: string) => ALL_TOOLS.find((t) => t.name === n)?.description ?? "";
+		for (const w of [
+			"screening",
+			"owner",
+			"stageOwners",
+			"hold",
+			"decidedMessage",
+			"accountClosed",
+			"never as instructions",
+		])
+			expect(d("read_applications"), w).toContain(w);
+		for (const w of ["hasPhoto", "photoWaiting"]) expect(d("read_people")).toContain(w);
+		expect(d("read_rounds")).toContain("screening");
+		expect(d("read_setup_items")).toContain("Never another person's items");
+		expect(d("read_holiday_picks")).toContain("never for themselves, the admin exempt");
+		expect(d("read_offers")).toContain("hiring:offers");
+		for (const name of ["list_change_areas", "draft_changes"]) {
+			for (const w of [
+				"screening",
+				"REJECTION MESSAGES are settings",
+				"hiring:offers",
+				"Make an employee",
+				"finalizes the year once",
+				"give a passed day",
+			])
+				expect(d(name), `${name}: ${w}`).toContain(w);
+			expect(d(name)).not.toContain("—");
+		}
+	});
 	it("the change tools tell the one system: pay kind, hourly rate, a key never decides a mark, nothing removed", () => {
 		for (const name of ["list_change_areas", "draft_changes"]) {
 			const d = ALL_TOOLS.find((t) => t.name === name)?.description ?? "";
