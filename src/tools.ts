@@ -232,7 +232,7 @@ export const ONE_SYSTEM =
  * "Optional holidays"): what a key may draft, and what only a person does in the portal.
  */
 export const HIRING_FACTS =
-	" SCREENING: a rounds item takes screening on (staff approve, pass the phone stage and open the technical round for each candidate) or off (the candidate goes alone from applying to the technical round); left out, the round keeps its choice, else the setting rounds.screening_default. Staff can still switch one application on or off in the portal; read_applications shows the effective value and where it comes from." +
+	" HIRING STAGES: there is no screening switch. Nobody moves between stages by themselves: every move is a button that HR or the admin presses in the portal. The screening way (the candidate answers in the portal, or HR calls) is fixed when staff press Approve, and a key never presses it. A rounds item takes phoneMode for the round's default phone round way; it never takes screening. A rejection by anyone but the admin waits for the admin to confirm; only the admin confirms, declines or undoes it, and the candidate sees nothing before. No read area shows those waiting rejections, stage ratings or the way fixed on Approve." +
 	" REJECTION MESSAGES are settings (decision.reject_text, stages.reject_text, apply.rule_reject_intro, apply.rule_reject_closed, phone.reject_text, phone.missed_text, call.closed_body): change the words with a settings item, never per candidate." +
 	" MONEY IN HIRING: offers, a negotiation answer with an amount, the ops invite after agreement, recording a signed letter and Make an employee are for the admin's key and holders of hiring:offers only; a key never issues an offer or sends an invite." +
 	" OPTIONAL HOLIDAYS: each person chooses their optional holidays and finalizes the year once, in the portal (no approval). Staff (the admin, leave:adjust or the person's leave approver; never for themselves, the admin exempt) may pick, remove, reopen a year with a reason and give a passed day, in the portal. A key never picks or finalizes; read_holiday_picks reads the state.";
@@ -577,7 +577,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	stateTool(
 		"read_rounds",
 		"Read hiring rounds",
-		"hiring rounds, each with screening: on (staff screen each candidate) or off (the candidate goes alone from applying to the technical round). A rounds item may change screening",
+		"hiring rounds, each with its phone round way (phoneMode: the round default; the way for one candidate is fixed when staff press Approve, and no read shows it). There is no screening field: nobody moves between stages by themselves, every move is an HR or admin button",
 		"rounds",
 	),
 	stateTool("read_leave_types", "Read leave types", "leave types", "leave_types"),
@@ -801,7 +801,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	recordTool(
 		"read_applications",
 		"Read applications",
-		"hiring applications, each with screening (effective on or off, and from: application, round or setting), owner (id, name, how: given, shared, taken_over or first_round), stageOwners, hold (who works on it now, and until when; null when free), decidedMessage (the words the candidate was told when not taken forward; the texts are settings) and accountClosed (the candidate closed their sign-in after a rejection, or it closed by itself)",
+		"hiring applications, each with owner (id, name, how: given, shared, taken_over or first_round), stageOwners, hold (who works on it now, and until when; null when free), decidedMessage (the words the candidate was told when not taken forward; the texts are settings) and accountClosed (the candidate closed their sign-in after a rejection, or it closed by itself; with accountClosedAt and accountClosedHow). There is no screening field, and the read does not show waiting rejection proposals, stage ratings or the phone way of one application",
 		"applications",
 		{
 			id: uuid.optional().describe("One application id."),

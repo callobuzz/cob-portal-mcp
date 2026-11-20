@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-20
+
+Follows the portal's hiring flow fix: the screening switch is gone.
+
+### Changed
+
+- `read_applications` and `read_rounds` no longer name `screening`; the portal returns no such field. `read_rounds` names `phoneMode`.
+- `read_applications` names `accountClosedAt` and `accountClosedHow`, and says the read shows no waiting rejection proposals, stage ratings or phone way of one application.
+- `list_change_areas` and `draft_changes` say: a `rounds` item no longer takes `screening`; nobody moves between stages by themselves, every move is an HR or admin button; the screening way is fixed on Approve; a rejection by anyone but the admin waits for the admin to confirm.
+
 ## [0.10.0] - 2026-11-20
 
 Follows the portal screens of 20 Nov 2026: optional holidays chosen and finalized once, the set-up items, the profile photo with approval, and the hiring flow SV decided.

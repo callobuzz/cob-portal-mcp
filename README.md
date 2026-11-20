@@ -78,8 +78,8 @@ The portal's Profile page shows this block with your new key and the portal addr
 
 Notes:
 
-- To stay on one version, add it: `cob-portal-mcp@0.10.0`.
-- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.10.0` for one version).
+- To stay on one version, add it: `cob-portal-mcp@0.11.0`.
+- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.11.0` for one version).
 - To use a folder copy, clone the repository and write `node <path>/dist/cli.js` in place of `npx -y ...`. On Windows write
   the path with forward slashes, for example `J:/callobuzz/mcp-servers/cob-portal-mcp/dist/cli.js`.
 
@@ -137,7 +137,7 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `read_settings`           | `changes:read`  | Reads settings (`group`, `search`, `changed_only`).                                                            |
 | `read_job_roles`          | `changes:read`  | Reads job roles with their responsibilities.                                                                   |
 | `read_people`             | `changes:read`  | Reads people: roles, designation, manager, `hasPhoto` and `photoWaiting` (`person`, `search`).                 |
-| `read_rounds`             | `changes:read`  | Reads hiring rounds, each with `screening` on or off.                                                          |
+| `read_rounds`             | `changes:read`  | Reads hiring rounds, each with its phone round way (`phoneMode`).                                              |
 | `read_leave_types`        | `changes:read`  | Reads leave types.                                                                                             |
 | `read_offers`             | `changes:read`  | Reads offer letters (`person`, `application`, `status`, `search`), hourly rate in paise. Admin key only.       |
 | `read_offer_templates`    | `changes:read`  | Reads the offer letter template: sections, fields, defaults. Admin key only.                                   |
@@ -160,7 +160,7 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `read_past_days`          | `records:read`  | Reads the hours entered for days of one person (`person`, `from`, `to`). One page.                             |
 | `read_no_window_people`   | `records:read`  | Reads people with no work time window (`from`, `to`, `person`). One page.                                      |
 | `read_candidates`         | `records:read`  | Reads hiring candidates (`q`, `round`, `status`). One page.                                                    |
-| `read_applications`       | `records:read`  | Reads applications: screening, owner, hold, message, closed account (`id`, `person`, `round`, `status`).       |
+| `read_applications`       | `records:read`  | Reads applications: owner, hold, message, closed account    (`id`, `person`, `round`, `status`).               |
 | `read_holiday_picks`      | `records:read`  | Reads one person's holidays of a year: state of each day, quota, used, the final (`person`, `year`).           |
 | `read_setup_items`        | `records:read`  | Reads the set-up items of the key's own person (the admin's key: the admin list too). One page.                |
 | `read_leave_balances`     | `records:read`  | Reads leave balances in days (`person`, `as_of`). One page.                                                    |

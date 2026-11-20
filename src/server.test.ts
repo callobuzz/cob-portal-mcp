@@ -387,7 +387,7 @@ describe("change tools (M26)", () => {
 		expect(calls).toHaveLength(2);
 		const d = (n: string) => ALL_TOOLS.find((t) => t.name === n)?.description ?? "";
 		for (const w of [
-			"screening",
+			"There is no screening field",
 			"owner",
 			"stageOwners",
 			"hold",
@@ -397,13 +397,17 @@ describe("change tools (M26)", () => {
 		])
 			expect(d("read_applications"), w).toContain(w);
 		for (const w of ["hasPhoto", "photoWaiting"]) expect(d("read_people")).toContain(w);
-		expect(d("read_rounds")).toContain("screening");
+		expect(d("read_rounds")).toContain("phoneMode");
+		expect(d("read_rounds")).toContain("There is no screening field");
 		expect(d("read_setup_items")).toContain("Never another person's items");
 		expect(d("read_holiday_picks")).toContain("never for themselves, the admin exempt");
 		expect(d("read_offers")).toContain("hiring:offers");
 		for (const name of ["list_change_areas", "draft_changes"]) {
 			for (const w of [
-				"screening",
+				"there is no screening switch",
+				"every move is a button that HR or the admin presses",
+				"fixed when staff press Approve",
+				"A rejection by anyone but the admin waits for the admin to confirm",
 				"REJECTION MESSAGES are settings",
 				"hiring:offers",
 				"Make an employee",
