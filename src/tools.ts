@@ -62,7 +62,10 @@ function readPlan(plan: unknown): unknown {
 	}
 }
 
-/** A lean guided step. The portal checks the fields and checks with its own parser and names any problem by its path. */
+/**
+ * A lean guided step. Its blocks and hand-in rules go to the portal as given: the portal checks them with its own
+ * parser and names any problem by its path. The block kinds and their options come from get_task_schema (WP-X22).
+ */
 const leanStep = z
 	.object({
 		key: z
@@ -78,16 +81,22 @@ const leanStep = z
 			.array(z.string())
 			.optional()
 			.describe("The step keys this step waits for. Left out: the step before. Empty: any time."),
-		confirm: z.boolean().optional().describe("The person presses Step done. A step with no fields gets it by itself."),
-		fields: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.describe("Answer fields: key, label, type, required."),
-		checks: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.describe("Hand-in checks: { field, atLeast | atMost | filled | files | links | startsWith, message }."),
 		selfCheck: z.boolean().optional().describe("The person ticks the Done when lines here."),
+		blocks: z
+			.array(z.record(z.string(), z.unknown()))
+			.min(1)
+			.optional()
+			.describe(
+				"The things on the step's page, in order. Each block is { kind, ...its options }. Answer fields sit in a block. " +
+					"Read get_task_schema (or list_block_kinds) for the kinds the portal has now, their options and one example of each; do not guess them. " +
+					"Left out: a step with no fields gets Step done by itself.",
+			),
+		require: z
+			.array(z.record(z.string(), z.unknown()))
+			.optional()
+			.describe(
+				"Hand-in rules across the step's blocks: { field, atLeast | atMost | filled | files | links | startsWith, message }.",
+			),
 	})
 	.strict();
 
@@ -101,7 +110,9 @@ const draftTask = z
 		body: z
 			.record(z.string(), z.unknown())
 			.optional()
-			.describe("A template body with steps and endings. Use this or templateKey."),
+			.describe(
+				"A task body with steps and blocks. Read get_task_schema for the block kinds; do not guess them. Use this, steps or templateKey.",
+			),
 		notes: z.string().optional().describe("Used for the one-question task made when there is no template and no body."),
 		priority: z.string().optional(),
 		dueAt: z.string().optional().describe("ISO date and time."),
@@ -455,6 +466,59 @@ export const ALL_TOOLS: AnyTool[] = [
 		handler: (i, ctx) => ctx.client.get(`/api/v1/tasks/${i.task_id}`),
 	}),
 	def({
+		name: "list_actions",
+		title: "List action items",
+		description:
+			"List what waits for someone, from the same reader as the portal's My tasks page. view mine: the key's person's own " +
+			"items; view all: everyone's (only for the admin's key or a person who may see every action item). Each item says " +
+			"who must act, since when and when it is due, with a link to open in the portal. The answer is one page: items, " +
+			"has_more, cursor and counts (total, overdue, per tab and per kind). The page size is a portal setting. A pool item " +
+			"that needs a permission outside the key's scopes stays hidden from this key. Read only: a key never opens, " +
+			"snoozes, decides or closes an item; the person does that in the portal.",
+		scope: "work:read",
+		write: false,
+		input: {
+			view: z.enum(["mine", "all"]).optional().describe("Default mine."),
+			tab: z.enum(["todo", "upcoming", "waiting", "snoozed", "done"]).optional().describe("Default todo."),
+			area: z.string().min(1).optional().describe("Only items of this area, for example hiring or work."),
+			kind: z.string().min(1).optional().describe("Only items of this kind (the counts list the kinds)."),
+			due: z.enum(["today", "week", "overdue"]).optional().describe("Only items due today, this week, or overdue."),
+			subject: z
+				.string()
+				.regex(/^[a-z_]+:[0-9a-f-]{36}$/i)
+				.optional()
+				.describe("Only items about this record: <area>:<id>, for example application:<uuid>."),
+			about_person: uuid.optional().describe("Only items about this person (id)."),
+			cursor: z
+				.string()
+				.regex(/^\d{1,4}$/)
+				.optional()
+				.describe("The cursor of the answer before, for the next page. The answer says has_more."),
+		},
+		handler: (i, ctx) =>
+			ctx.client.get("/api/v1/actions", {
+				view: i.view,
+				tab: i.tab,
+				area: i.area,
+				kind: i.kind,
+				due: i.due,
+				subject: i.subject,
+				about_person: i.about_person,
+				cursor: i.cursor,
+			}),
+	}),
+	def({
+		name: "get_action",
+		title: "Get an action item",
+		description:
+			"Read one action item in the key's view (mine, or all with the right): who must act, since when, when it is due and " +
+			"its link. An item outside the view answers not found. Read only.",
+		scope: "work:read",
+		write: false,
+		input: { action_id: uuid.describe("The id of an item from list_actions.") },
+		handler: (i, ctx) => ctx.client.get(`/api/v1/actions/${i.action_id}`),
+	}),
+	def({
 		name: "list_templates",
 		title: "List task templates",
 		description: "List the published task templates. A draft task can name one with templateKey.",
@@ -462,6 +526,40 @@ export const ALL_TOOLS: AnyTool[] = [
 		write: false,
 		input: {},
 		handler: (_i, ctx) => ctx.client.get("/api/v1/templates"),
+	}),
+	def({
+		name: "get_task_schema",
+		title: "Get the task schema",
+		description:
+			"Read the portal's task schema FIRST, before you draft any task that is more than plain steps. It lists every block kind the portal has now with its status (built kinds can be drafted, planned kinds are refused), the options of each kind as a JSON Schema, one valid example of each, the field types, the conditions, the end actions, the placeholders and the limits. A task is steps, and each step holds blocks. Draft only what this answer lists: a kind or an option that is not in it does not exist. The list grows when the portal ships a new block, and this tool needs no change for it.",
+		scope: "work:draft",
+		write: false,
+		input: {},
+		handler: (_i, ctx) => ctx.client.get("/api/v1/work/schema"),
+	}),
+	def({
+		name: "list_block_kinds",
+		title: "List the block kinds",
+		description:
+			"The short read of get_task_schema: only the block kinds, each with its status, its option schema and one example. Read it first when you need to pick blocks.",
+		scope: "work:draft",
+		write: false,
+		input: {},
+		handler: (_i, ctx) => ctx.client.get("/api/v1/work/schema", { only: "blocks" }),
+	}),
+	def({
+		name: "preview_tasks",
+		title: "Preview draft tasks",
+		description:
+			"Check draft tasks exactly as draft_tasks will, and save nothing. It answers every problem with its path, the steps and blocks as the doer will see them, the planned minutes and who may approve. Call it again until problems is empty, then call draft_tasks with the same input. Read get_task_schema before you write a body.",
+		scope: "work:draft",
+		// Nothing is saved. The POST still sends its own Idempotency-Key (core.ts); `write` only sets the hints.
+		write: false,
+		input: {
+			title: z.string().min(1).optional().describe("The title of the batch. Default: Preview."),
+			tasks: z.array(draftTask).min(1).describe("The draft tasks, exactly as you would send them to draft_tasks."),
+		},
+		handler: (i, ctx) => ctx.client.post("/api/v1/drafts/preview", { title: i.title ?? "Preview", tasks: i.tasks }),
 	}),
 	def({
 		name: "get_check_results",
@@ -489,7 +587,8 @@ export const ALL_TOOLS: AnyTool[] = [
 			"Send a batch of draft tasks. A batch can hold a main task with its sub-tasks: give the main task a ref and each " +
 			"sub-task parentRef (the main task comes first). Read the plan_growth_work prompt for a plan. " +
 			"A person must approve them in the portal before they become tasks, and decides who gets them. " +
-			"The key never assigns work.",
+			"The key never assigns work. " +
+			"For any task with blocks, read get_task_schema first and call preview_tasks before you send.",
 		scope: "work:draft",
 		write: true,
 		input: {
@@ -509,7 +608,9 @@ export const ALL_TOOLS: AnyTool[] = [
 			'references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: ' +
 			"kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; " +
 			"an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg " +
-			"also shows as a picture and must be https too. If the portal finds problems, it lists each with its path, " +
+			"also shows as a picture and must be https too. A case may carry estimateMinutes (whole minutes, 0 or more) and " +
+			"screenshot (true or false); any other value is refused with its path, such as areas[i].cases[j].screenshot. " +
+			"url, preconditions and expected are text. If the portal finds problems, it lists each with its path, " +
 			"such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.",
 		scope: "work:draft",
 		write: true,

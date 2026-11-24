@@ -41,12 +41,8 @@ Call draft_tasks with:
         { "key": "read", "title": "Read the brief and the notes it links", "minutes": 5, "needs": [] },
         { "key": "facts", "title": "Collect the facts and screenshots", "why": "Numbers make a case study real.",
           "how": "1. Write the problem in the client's words.\\n2. Note the numbers: time saved, users, launch date.\\nTip: hide every real person's data.",
-          "minutes": 60, "needs": ["read"],
-          "fields": [{ "key": "shots", "label": "Link to the folder with the screenshots", "type": "text", "required": true }],
-          "checks": [{ "field": "shots", "startsWith": "https://", "message": "Paste the folder link." }] },
-        { "key": "write", "title": "Write the three case studies", "minutes": 120, "needs": ["facts"],
-          "fields": [{ "key": "links", "label": "Links to the three case studies", "type": "long_text", "required": true }],
-          "checks": [{ "field": "links", "links": 3, "message": "Add the three links." }] },
+          "minutes": 60, "needs": ["read"] },
+        { "key": "write", "title": "Write the three case studies", "minutes": 120, "needs": ["facts"] },
         { "key": "self", "title": "Check your work against Done when", "minutes": 5, "needs": ["write"], "selfCheck": true }
       ]
     },
@@ -67,8 +63,12 @@ Rules for the batch:
 3. Use parentId instead of parentRef only to add a sub-task under a task that already exists (an id from list_tasks).
 4. Keep it inside the portal limit of drafts in one batch. Split a big plan into more batches.
 5. Give every sub-task a brief (why it matters, what to hand in) and steps. Each step has a title, a how with numbered
-   lines, the planned minutes, and the fields the person fills. Steps run in order; needs: [] lets a step run any time.
-6. A task that must wait for another names it: needsRefs with the other draft's ref, or needsIds with an existing task id.
+   lines and the planned minutes. Steps run in order; needs: [] lets a step run any time.
+6. A step that needs more than plain steps (answers the person fills, files, a check before Step done) holds blocks.
+   If a task needs more than plain steps, call get_task_schema first and use only the block kinds it lists, in the shape
+   of their examples. Hand-in rules of a step go in its require list. Then call preview_tasks until it has no problem,
+   then draft_tasks.
+7. A task that must wait for another names it: needsRefs with the other draft's ref, or needsIds with an existing task id.
    Never make two tasks wait for each other.
 
 ## Writing rules
@@ -115,6 +115,7 @@ Subject: ${subject || "(the product or feature the user names)"}
           "steps": ["Open the sign-in page.", "Click the Sign in button."],
           "expected": "The page shows the message \\"Enter your email\\" under the email box.",
           "screenshot": true,
+          "estimateMinutes": 10,
           "references": [
             { "kind": "image", "label": "Sign-in page design", "url": "https://example.com/designs/sign-in.png", "note": "Match the spacing under the email box." },
             { "kind": "figma", "label": "Sign-in frame in Figma", "url": "https://www.figma.com/design/AbC123/Portal?node-id=1-2" }
@@ -138,7 +139,9 @@ Fields of a case:
 - preconditions: what must be true before step 1. Optional.
 - steps: a list of strings. Each string is one action.
 - expected: what the tester must see when the steps are done.
-- screenshot: true when the tester must attach a screenshot as proof even on a pass.
+- url, preconditions, expected: text. A value that is not text is refused with its path.
+- screenshot: true or false. true when the tester must attach a screenshot as proof even on a pass. Any other value is refused with its path.
+- estimateMinutes: whole minutes the test should take on one device. Optional. Use a number, 0 or more. The portal shows it as the plan's time.
 - references: what the tester opens beside the page, such as a design to match. Optional. See below.
 
 The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
@@ -167,6 +170,7 @@ If a reference is wrong, the portal names it by its path, such as areas[0].cases
 ## Send it
 
 Call the draft_checklist tool with the plan. If the portal lists problems, each has a path. Fix those and send the whole plan again.
+Each problem names its place, such as areas[1].cases[0].screenshot. Fix every one and send the whole plan again.
 The plan does not become a task at once. It waits as a draft until a person approves it in the portal.`;
 }
 

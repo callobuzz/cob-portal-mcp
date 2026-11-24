@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
@@ -115,6 +118,8 @@ describe("scope filtering", () => {
 				"whoami",
 				"list_tasks",
 				"get_task",
+				"list_actions",
+				"get_action",
 				"list_templates",
 				"list_categories",
 				"get_check_results",
@@ -123,6 +128,9 @@ describe("scope filtering", () => {
 				"draft_checklist",
 				"list_drafts",
 				"get_draft",
+				"get_task_schema",
+				"list_block_kinds",
+				"preview_tasks",
 			].sort(),
 		);
 	});
@@ -130,7 +138,15 @@ describe("scope filtering", () => {
 	it("hides the tools of a scope the key lacks", async () => {
 		const { client } = await connect(["work:read"]);
 		const names = (await client.listTools()).tools.map((t) => t.name).sort();
-		expect(names).toEqual(["get_task", "list_categories", "list_tasks", "list_templates", "whoami"]);
+		expect(names).toEqual([
+			"get_action",
+			"get_task",
+			"list_actions",
+			"list_categories",
+			"list_tasks",
+			"list_templates",
+			"whoami",
+		]);
 	});
 
 	it("maps every tool to the documented scope", () => {
@@ -139,6 +155,8 @@ describe("scope filtering", () => {
 			whoami: null,
 			list_tasks: "work:read",
 			get_task: "work:read",
+			list_actions: "work:read",
+			get_action: "work:read",
 			list_templates: "work:read",
 			list_categories: "work:read",
 			get_check_results: "checks:read",
@@ -147,6 +165,9 @@ describe("scope filtering", () => {
 			draft_checklist: "work:draft",
 			list_drafts: "work:draft",
 			get_draft: "work:draft",
+			get_task_schema: "work:draft",
+			list_block_kinds: "work:draft",
+			preview_tasks: "work:draft",
 			...Object.fromEntries(CHANGE_READ.map((n) => [n, "changes:read"])),
 			...Object.fromEntries(CHANGE_DRAFT.map((n) => [n, "changes:draft"])),
 			...Object.fromEntries(RECORD_READ.map((n) => [n, "records:read"])),
@@ -616,8 +637,10 @@ describe("requests", () => {
 						title: "Find 30 agencies",
 						how: "1. Open Clutch.\n2. Filter by size.",
 						minutes: 45,
-						fields: [{ key: "rows", label: "How many agencies?", type: "number", required: true }],
-						checks: [{ field: "rows", atLeast: 30, message: "Step done needs 30 agencies." }],
+						blocks: [
+							{ kind: "form", fields: [{ key: "rows", label: "How many agencies?", type: "number", required: true }] },
+						],
+						require: [{ field: "rows", atLeast: 30, message: "Step done needs 30 agencies." }],
 					},
 				],
 			},
@@ -636,6 +659,18 @@ describe("requests", () => {
 		});
 		expect(r.isError).toBe(true);
 		expect(calls).toHaveLength(0);
+	});
+
+	it("refuses the old step keys fields, checks and confirm before any call (the portal refuses them)", async () => {
+		for (const old of [{ fields: [] }, { checks: [] }, { confirm: true }]) {
+			const { client, calls } = await connect(["work:draft"]);
+			const r = await client.callTool({
+				name: "draft_tasks",
+				arguments: { title: "B", tasks: [{ title: "T", steps: [{ title: "S", ...old }] }] },
+			});
+			expect(r.isError).toBe(true);
+			expect(calls).toHaveLength(0);
+		}
 	});
 
 	it("refuses an unknown field on a draft before any call", async () => {
@@ -775,12 +810,22 @@ describe("prompt", () => {
 			"must start with https://",
 			"Never put a\ndevice, system or browser name in a case title",
 			"areas[0].cases[2].references[1].url",
+			'"estimateMinutes": 10',
+			"screenshot: true or false",
+			"areas[1].cases[0].screenshot",
 		]) {
 			expect(t).toContain(word);
 		}
 		expect(t).toContain("the login page");
 		const tool = (await client.listTools()).tools.find((x) => x.name === "draft_checklist");
-		for (const word of ["Samsung Internet", "https://", "areas[i].cases[j].references[k]", "never reads the title"]) {
+		for (const word of [
+			"Samsung Internet",
+			"https://",
+			"areas[i].cases[j].references[k]",
+			"never reads the title",
+			"estimateMinutes",
+			"areas[i].cases[j].screenshot",
+		]) {
 			expect(tool?.description).toContain(word);
 		}
 	});
@@ -814,6 +859,120 @@ describe("prompt", () => {
 		expect(t).toContain("Category: Sales");
 		expect(t).toContain("never assigns");
 		expect(t).not.toContain("—");
+	});
+});
+
+describe("WP-X22: the block list comes from the portal", () => {
+	it("WP-X22: get_task_schema and list_block_kinds pass on a kind no code knows, unchanged", async () => {
+		const answer = {
+			hash: "0123456789abcdef",
+			blocks: [
+				{
+					kind: "zebra",
+					label: "Zebra",
+					what: "A kind only the portal knows.",
+					status: "built",
+					options: {},
+					example: { kind: "zebra" },
+				},
+			],
+		};
+		const { client, calls } = await connect(["work:draft"], () => ({ json: answer }));
+		const full = await client.callTool({ name: "get_task_schema", arguments: {} });
+		const short = await client.callTool({ name: "list_block_kinds", arguments: {} });
+		expect(JSON.parse(text(full))).toEqual(answer);
+		expect(JSON.parse(text(short))).toEqual(answer);
+		expect((calls[0] as Call).url.pathname).toBe("/api/v1/work/schema");
+		expect((calls[0] as Call).url.searchParams.get("only")).toBeNull();
+		expect((calls[1] as Call).url.pathname).toBe("/api/v1/work/schema");
+		expect((calls[1] as Call).url.searchParams.get("only")).toBe("blocks");
+		expect((calls[0] as Call).method).toBe("GET");
+	});
+
+	it("WP-X22: preview_tasks posts to /api/v1/drafts/preview and passes the portal's problems with their paths", async () => {
+		const answer = {
+			ok: false,
+			problems: [{ path: "drafts[0].body.steps[0].blocks[0].kind", message: "zebra is not a block kind." }],
+			drafts: [],
+			approvers: ["Asha"],
+		};
+		const { client, calls } = await connect(["work:draft"], () => ({ json: answer }));
+		const tasks = [{ title: "T", steps: [{ title: "S", blocks: [{ kind: "zebra", stripes: 3 }] }] }];
+		const r = await client.callTool({ name: "preview_tasks", arguments: { title: "Check", tasks } });
+		expect(r.isError).toBeFalsy();
+		expect(JSON.parse(text(r))).toEqual(answer);
+		const c = calls[0] as Call;
+		expect(c.method).toBe("POST");
+		expect(c.url.pathname).toBe("/api/v1/drafts/preview");
+		expect(c.body).toEqual({ title: "Check", tasks });
+		const noTitle = await connect(["work:draft"], () => ({ json: answer }));
+		await noTitle.client.callTool({ name: "preview_tasks", arguments: { tasks } });
+		expect((noTitle.calls[0] as Call).body).toEqual({ title: "Preview", tasks });
+	});
+
+	it("WP-X22: no source file names a portal block kind as a quoted string", () => {
+		const dir = dirname(fileURLToPath(import.meta.url));
+		const kinds = [
+			"info",
+			"resource",
+			"check",
+			"form",
+			"evidence",
+			"runs",
+			"compare",
+			"decision",
+			"subtasks",
+			"wait",
+			"fact",
+			"ai_help",
+			"confirm",
+			"use",
+		];
+		const files = readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.includes(".test."));
+		expect(files).toContain("tools.ts");
+		const found: string[] = [];
+		for (const f of files) {
+			const t = readFileSync(join(dir, f), "utf8");
+			for (const k of kinds)
+				for (const q of [`"${k}"`, `'${k}'`, `\`${k}\``]) if (t.includes(q)) found.push(`${f}: ${q}`);
+		}
+		expect(found).toEqual([]);
+	});
+
+	it("list_actions and get_action read the action items, read only", async () => {
+		const { client, calls } = await connect(["work:read"], () => ({
+			json: { items: [], has_more: false, cursor: null },
+		}));
+		await client.callTool({
+			name: "list_actions",
+			arguments: {
+				view: "all",
+				tab: "waiting",
+				area: "hiring",
+				due: "overdue",
+				subject: `application:${ID}`,
+				about_person: ID,
+				cursor: "2",
+			},
+		});
+		await client.callTool({ name: "get_action", arguments: { action_id: ID } });
+		const a = calls[0] as Call;
+		expect(a.method).toBe("GET");
+		expect(a.url.pathname).toBe("/api/v1/actions");
+		expect(Object.fromEntries(a.url.searchParams)).toEqual({
+			view: "all",
+			tab: "waiting",
+			area: "hiring",
+			due: "overdue",
+			subject: `application:${ID}`,
+			about_person: ID,
+			cursor: "2",
+		});
+		expect((calls[1] as Call).url.pathname).toBe(`/api/v1/actions/${ID}`);
+		for (const n of ["list_actions", "get_action"]) expect(ALL_TOOLS.find((t) => t.name === n)?.write).toBe(false);
+		const bad = await client.callTool({ name: "list_actions", arguments: { cursor: "next" } });
+		expect(bad.isError).toBe(true);
+		expect(calls).toHaveLength(2);
 	});
 });
 

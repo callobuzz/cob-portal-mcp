@@ -78,8 +78,8 @@ The portal's Profile page shows this block with your new key and the portal addr
 
 Notes:
 
-- To stay on one version, add it: `cob-portal-mcp@0.12.0`.
-- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.12.0` for one version).
+- To stay on one version, add it: `cob-portal-mcp@0.13.0`.
+- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.13.0` for one version).
 - To use a folder copy, clone the repository and write `node <path>/dist/cli.js` in place of `npx -y ...`. On Windows write
   the path with forward slashes, for example `J:/callobuzz/mcp-servers/cob-portal-mcp/dist/cli.js`.
 
@@ -125,7 +125,12 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `whoami`                  | none            | Shows the person, the key name, its scopes and its end date.                                                   |
 | `list_tasks`              | `work:read`     | Lists tasks (`scope` mine or team, `status`, `limit`, `cursor`, `category`, `parent_id`, `assignee`, `title`). |
 | `get_task`                | `work:read`     | Reads one task with its steps, answers, notes, category, parent and sub-task count.                            |
+| `list_actions`            | `work:read`     | Lists action items as on My tasks (`view`, `tab`, `area`, `kind`, `due`, `subject`, `about_person`, `cursor`). |
+| `get_action`              | `work:read`     | Reads one action item in your view (`action_id`). Read only.                                                   |
 | `list_templates`          | `work:read`     | Lists the published task templates, with their category.                                                       |
+| `get_task_schema`         | `work:draft`    | Reads what a task is made of: every block kind with its status, options and example, fields, limits. First.    |
+| `list_block_kinds`        | `work:draft`    | Reads only the block kinds, each with its status, option schema and example.                                   |
+| `preview_tasks`           | `work:draft`    | Checks draft tasks as `draft_tasks` will and saves nothing: problems with paths, the doer's view, minutes.     |
 | `list_categories`         | `work:read`     | Lists the task categories the portal offers.                                                                   |
 | `get_check_results`       | `checks:read`   | Reads the test runs and skips of a check list task. File names only.                                           |
 | `add_comment`             | `work:comment`  | Writes a note on a task.                                                                                       |
@@ -213,6 +218,13 @@ Each draft in `draft_tasks` takes `title`, and optionally `templateKey` or `body
 
 A sub-task takes its main task's category when it has none. When the admin approves the batch, the tree stays: the main
 tasks go to the person or pool the admin picks, and the sub-tasks can wait so the admin gives each one later.
+
+### Steps with blocks
+
+A step of a task holds blocks: the things on the step's page, such as answer fields. This server names no block kind.
+It reads them from the portal at run time with `get_task_schema` (or `list_block_kinds`), so a new block kind works the day
+the portal ships it, with no new release here. The agent drafts only the kinds that answer lists, calls `preview_tasks`
+until it has no problem, then sends the same input with `draft_tasks`.
 
 ## Prompts
 

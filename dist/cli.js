@@ -5,7 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 // src/core.ts
 import { randomUUID } from "crypto";
-var VERSION = "0.12.0";
+var VERSION = "0.13.0";
 var DEFAULT_TIMEOUT_MS = 3e4;
 var PortalError = class extends Error {
   constructor(message, status) {
@@ -201,12 +201,8 @@ Call draft_tasks with:
         { "key": "read", "title": "Read the brief and the notes it links", "minutes": 5, "needs": [] },
         { "key": "facts", "title": "Collect the facts and screenshots", "why": "Numbers make a case study real.",
           "how": "1. Write the problem in the client's words.\\n2. Note the numbers: time saved, users, launch date.\\nTip: hide every real person's data.",
-          "minutes": 60, "needs": ["read"],
-          "fields": [{ "key": "shots", "label": "Link to the folder with the screenshots", "type": "text", "required": true }],
-          "checks": [{ "field": "shots", "startsWith": "https://", "message": "Paste the folder link." }] },
-        { "key": "write", "title": "Write the three case studies", "minutes": 120, "needs": ["facts"],
-          "fields": [{ "key": "links", "label": "Links to the three case studies", "type": "long_text", "required": true }],
-          "checks": [{ "field": "links", "links": 3, "message": "Add the three links." }] },
+          "minutes": 60, "needs": ["read"] },
+        { "key": "write", "title": "Write the three case studies", "minutes": 120, "needs": ["facts"] },
         { "key": "self", "title": "Check your work against Done when", "minutes": 5, "needs": ["write"], "selfCheck": true }
       ]
     },
@@ -227,8 +223,12 @@ Rules for the batch:
 3. Use parentId instead of parentRef only to add a sub-task under a task that already exists (an id from list_tasks).
 4. Keep it inside the portal limit of drafts in one batch. Split a big plan into more batches.
 5. Give every sub-task a brief (why it matters, what to hand in) and steps. Each step has a title, a how with numbered
-   lines, the planned minutes, and the fields the person fills. Steps run in order; needs: [] lets a step run any time.
-6. A task that must wait for another names it: needsRefs with the other draft's ref, or needsIds with an existing task id.
+   lines and the planned minutes. Steps run in order; needs: [] lets a step run any time.
+6. A step that needs more than plain steps (answers the person fills, files, a check before Step done) holds blocks.
+   If a task needs more than plain steps, call get_task_schema first and use only the block kinds it lists, in the shape
+   of their examples. Hand-in rules of a step go in its require list. Then call preview_tasks until it has no problem,
+   then draft_tasks.
+7. A task that must wait for another names it: needsRefs with the other draft's ref, or needsIds with an existing task id.
    Never make two tasks wait for each other.
 
 ## Writing rules
@@ -273,6 +273,7 @@ Subject: ${subject || "(the product or feature the user names)"}
           "steps": ["Open the sign-in page.", "Click the Sign in button."],
           "expected": "The page shows the message \\"Enter your email\\" under the email box.",
           "screenshot": true,
+          "estimateMinutes": 10,
           "references": [
             { "kind": "image", "label": "Sign-in page design", "url": "https://example.com/designs/sign-in.png", "note": "Match the spacing under the email box." },
             { "kind": "figma", "label": "Sign-in frame in Figma", "url": "https://www.figma.com/design/AbC123/Portal?node-id=1-2" }
@@ -296,7 +297,9 @@ Fields of a case:
 - preconditions: what must be true before step 1. Optional.
 - steps: a list of strings. Each string is one action.
 - expected: what the tester must see when the steps are done.
-- screenshot: true when the tester must attach a screenshot as proof even on a pass.
+- url, preconditions, expected: text. A value that is not text is refused with its path.
+- screenshot: true or false. true when the tester must attach a screenshot as proof even on a pass. Any other value is refused with its path.
+- estimateMinutes: whole minutes the test should take on one device. Optional. Use a number, 0 or more. The portal shows it as the plan's time.
 - references: what the tester opens beside the page, such as a design to match. Optional. See below.
 
 The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
@@ -325,6 +328,7 @@ If a reference is wrong, the portal names it by its path, such as areas[0].cases
 ## Send it
 
 Call the draft_checklist tool with the plan. If the portal lists problems, each has a path. Fix those and send the whole plan again.
+Each problem names its place, such as areas[1].cases[0].screenshot. Fix every one and send the whole plan again.
 The plan does not become a task at once. It waits as a draft until a person approves it in the portal.`;
 }
 function changePortalPrompt(what) {
@@ -384,15 +388,20 @@ var leanStep = z.object({
   how: z.string().optional().describe("How to do it: numbered lines (1. 2.), - lines and a Tip: line."),
   minutes: z.number().int().min(0).max(1440).optional().describe("The planned minutes of the step."),
   needs: z.array(z.string()).optional().describe("The step keys this step waits for. Left out: the step before. Empty: any time."),
-  confirm: z.boolean().optional().describe("The person presses Step done. A step with no fields gets it by itself."),
-  fields: z.array(z.record(z.string(), z.unknown())).optional().describe("Answer fields: key, label, type, required."),
-  checks: z.array(z.record(z.string(), z.unknown())).optional().describe("Hand-in checks: { field, atLeast | atMost | filled | files | links | startsWith, message }."),
-  selfCheck: z.boolean().optional().describe("The person ticks the Done when lines here.")
+  selfCheck: z.boolean().optional().describe("The person ticks the Done when lines here."),
+  blocks: z.array(z.record(z.string(), z.unknown())).min(1).optional().describe(
+    "The things on the step's page, in order. Each block is { kind, ...its options }. Answer fields sit in a block. Read get_task_schema (or list_block_kinds) for the kinds the portal has now, their options and one example of each; do not guess them. Left out: a step with no fields gets Step done by itself."
+  ),
+  require: z.array(z.record(z.string(), z.unknown())).optional().describe(
+    "Hand-in rules across the step's blocks: { field, atLeast | atMost | filled | files | links | startsWith, message }."
+  )
 }).strict();
 var draftTask = z.object({
   title: z.string().min(1).describe("The task title."),
   templateKey: z.string().optional().describe("The key of a published template (see list_templates). Use this or body."),
-  body: z.record(z.string(), z.unknown()).optional().describe("A template body with steps and endings. Use this or templateKey."),
+  body: z.record(z.string(), z.unknown()).optional().describe(
+    "A task body with steps and blocks. Read get_task_schema for the block kinds; do not guess them. Use this, steps or templateKey."
+  ),
   notes: z.string().optional().describe("Used for the one-question task made when there is no template and no body."),
   priority: z.string().optional(),
   dueAt: z.string().optional().describe("ISO date and time."),
@@ -594,6 +603,42 @@ var ALL_TOOLS = [
     handler: (i, ctx) => ctx.client.get(`/api/v1/tasks/${i.task_id}`)
   }),
   def({
+    name: "list_actions",
+    title: "List action items",
+    description: "List what waits for someone, from the same reader as the portal's My tasks page. view mine: the key's person's own items; view all: everyone's (only for the admin's key or a person who may see every action item). Each item says who must act, since when and when it is due, with a link to open in the portal. The answer is one page: items, has_more, cursor and counts (total, overdue, per tab and per kind). The page size is a portal setting. A pool item that needs a permission outside the key's scopes stays hidden from this key. Read only: a key never opens, snoozes, decides or closes an item; the person does that in the portal.",
+    scope: "work:read",
+    write: false,
+    input: {
+      view: z.enum(["mine", "all"]).optional().describe("Default mine."),
+      tab: z.enum(["todo", "upcoming", "waiting", "snoozed", "done"]).optional().describe("Default todo."),
+      area: z.string().min(1).optional().describe("Only items of this area, for example hiring or work."),
+      kind: z.string().min(1).optional().describe("Only items of this kind (the counts list the kinds)."),
+      due: z.enum(["today", "week", "overdue"]).optional().describe("Only items due today, this week, or overdue."),
+      subject: z.string().regex(/^[a-z_]+:[0-9a-f-]{36}$/i).optional().describe("Only items about this record: <area>:<id>, for example application:<uuid>."),
+      about_person: uuid.optional().describe("Only items about this person (id)."),
+      cursor: z.string().regex(/^\d{1,4}$/).optional().describe("The cursor of the answer before, for the next page. The answer says has_more.")
+    },
+    handler: (i, ctx) => ctx.client.get("/api/v1/actions", {
+      view: i.view,
+      tab: i.tab,
+      area: i.area,
+      kind: i.kind,
+      due: i.due,
+      subject: i.subject,
+      about_person: i.about_person,
+      cursor: i.cursor
+    })
+  }),
+  def({
+    name: "get_action",
+    title: "Get an action item",
+    description: "Read one action item in the key's view (mine, or all with the right): who must act, since when, when it is due and its link. An item outside the view answers not found. Read only.",
+    scope: "work:read",
+    write: false,
+    input: { action_id: uuid.describe("The id of an item from list_actions.") },
+    handler: (i, ctx) => ctx.client.get(`/api/v1/actions/${i.action_id}`)
+  }),
+  def({
     name: "list_templates",
     title: "List task templates",
     description: "List the published task templates. A draft task can name one with templateKey.",
@@ -601,6 +646,37 @@ var ALL_TOOLS = [
     write: false,
     input: {},
     handler: (_i, ctx) => ctx.client.get("/api/v1/templates")
+  }),
+  def({
+    name: "get_task_schema",
+    title: "Get the task schema",
+    description: "Read the portal's task schema FIRST, before you draft any task that is more than plain steps. It lists every block kind the portal has now with its status (built kinds can be drafted, planned kinds are refused), the options of each kind as a JSON Schema, one valid example of each, the field types, the conditions, the end actions, the placeholders and the limits. A task is steps, and each step holds blocks. Draft only what this answer lists: a kind or an option that is not in it does not exist. The list grows when the portal ships a new block, and this tool needs no change for it.",
+    scope: "work:draft",
+    write: false,
+    input: {},
+    handler: (_i, ctx) => ctx.client.get("/api/v1/work/schema")
+  }),
+  def({
+    name: "list_block_kinds",
+    title: "List the block kinds",
+    description: "The short read of get_task_schema: only the block kinds, each with its status, its option schema and one example. Read it first when you need to pick blocks.",
+    scope: "work:draft",
+    write: false,
+    input: {},
+    handler: (_i, ctx) => ctx.client.get("/api/v1/work/schema", { only: "blocks" })
+  }),
+  def({
+    name: "preview_tasks",
+    title: "Preview draft tasks",
+    description: "Check draft tasks exactly as draft_tasks will, and save nothing. It answers every problem with its path, the steps and blocks as the doer will see them, the planned minutes and who may approve. Call it again until problems is empty, then call draft_tasks with the same input. Read get_task_schema before you write a body.",
+    scope: "work:draft",
+    // Nothing is saved. The POST still sends its own Idempotency-Key (core.ts); `write` only sets the hints.
+    write: false,
+    input: {
+      title: z.string().min(1).optional().describe("The title of the batch. Default: Preview."),
+      tasks: z.array(draftTask).min(1).describe("The draft tasks, exactly as you would send them to draft_tasks.")
+    },
+    handler: (i, ctx) => ctx.client.post("/api/v1/drafts/preview", { title: i.title ?? "Preview", tasks: i.tasks })
   }),
   def({
     name: "get_check_results",
@@ -623,7 +699,7 @@ var ALL_TOOLS = [
   def({
     name: "draft_tasks",
     title: "Send draft tasks",
-    description: "Send a batch of draft tasks. A batch can hold a main task with its sub-tasks: give the main task a ref and each sub-task parentRef (the main task comes first). Read the plan_growth_work prompt for a plan. A person must approve them in the portal before they become tasks, and decides who gets them. The key never assigns work.",
+    description: "Send a batch of draft tasks. A batch can hold a main task with its sub-tasks: give the main task a ref and each sub-task parentRef (the main task comes first). Read the plan_growth_work prompt for a plan. A person must approve them in the portal before they become tasks, and decides who gets them. The key never assigns work. For any task with blocks, read get_task_schema first and call preview_tasks before you send.",
     scope: "work:draft",
     write: true,
     input: {
@@ -635,7 +711,7 @@ var ALL_TOOLS = [
   def({
     name: "draft_checklist",
     title: "Send a test plan as a check list draft",
-    description: 'Send a test plan (the plan JSON: areas, cases) as one draft task with a check list. A person must approve it in the portal. Read the write_test_plan prompt first. A case asks for a device only by its fields: device (phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture and must be https too. If the portal finds problems, it lists each with its path, such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.',
+    description: 'Send a test plan (the plan JSON: areas, cases) as one draft task with a check list. A person must approve it in the portal. Read the write_test_plan prompt first. A case asks for a device only by its fields: device (phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture and must be https too. A case may carry estimateMinutes (whole minutes, 0 or more) and screenshot (true or false); any other value is refused with its path, such as areas[i].cases[j].screenshot. url, preconditions and expected are text. If the portal finds problems, it lists each with its path, such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.',
     scope: "work:draft",
     write: true,
     input: {

@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-25
+
+Follows the portal's task blocks: a step holds blocks, and the client reads the block list from the portal at run time.
+
+### Added
+
+- `get_task_schema` (`work:draft`): every block kind the portal has now, with its status, option schema and one example, plus the field types, conditions, end actions, placeholders and limits. Read it first. A new block kind in the portal needs no new release of this server.
+- `list_block_kinds` (`work:draft`): the block list alone (`?only=blocks`).
+- `preview_tasks` (`work:draft`): checks draft tasks exactly as `draft_tasks` will and saves nothing; it answers every problem with its path, the steps as the doer will see them, the planned minutes and who may approve.
+- `list_actions` and `get_action` (`work:read`): the action items from the reader of the portal's My tasks page (view mine or all, tabs, area, kind, due, subject, about a person, a cursor). Read only. A pool item that needs a permission outside the key's scopes stays hidden from the key.
+
+### Changed
+
+- A guided step in `draft_tasks` takes `blocks` and `require`. The old step keys `fields`, `checks` and `confirm` are gone: the portal refuses them now.
+- `draft_tasks` and `plan_growth_work` say: read `get_task_schema` first, use only the kinds it lists, and call `preview_tasks` until it has no problem.
+- `write_test_plan` and `draft_checklist` name `estimateMinutes`, `screenshot` as true or false, and the text fields; any other value is refused with its path, such as `areas[i].cases[j].screenshot`.
+
 ## [0.12.0] - 2026-11-24
 
 Follows the portal's test plan import: a case asks for a device only by its own fields, and a check shows reference images.

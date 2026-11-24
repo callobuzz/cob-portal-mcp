@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Settings, the HTTP client and the error text. The key goes out only as an Authorization header.
  * It is never put in a URL, an error message or a log line.
  */
-declare const VERSION = "0.12.0";
+declare const VERSION = "0.13.0";
 declare class PortalError extends Error {
     readonly status?: number | undefined;
     constructor(message: string, status?: number | undefined);
