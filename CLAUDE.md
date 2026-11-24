@@ -42,7 +42,7 @@ The portal enforces the same rule on its side (a key never sends mail, approves,
 | `src/live.integration.test.ts` | Read-only checks against a real portal; skip unless `COB_PORTAL_URL` and `COB_PORTAL_KEY` are set                                                                                                                                                                                                                                                        |
 
 Tools and scopes: `whoami` (none); `list_tasks`, `get_task`, `list_actions`, `get_action`, `list_templates`,
-`list_categories` (`work:read`); `get_check_results` (`checks:read`); `add_comment` (`work:comment`); `draft_tasks`,
+`list_categories` (`work:read`); `get_task_report` (`checks:read`); `add_comment` (`work:comment`); `draft_tasks`,
 `draft_checklist`, `list_drafts`, `get_draft`, `get_task_schema`, `list_block_kinds`, `preview_tasks` (`work:draft`);
 the change and record tools (`changes:read`, `changes:draft`, `records:read`). No code names a block kind: the portal's
 `GET /api/v1/work/schema` is the one list (WP-X22, R-MCP-06).

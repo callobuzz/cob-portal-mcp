@@ -15,12 +15,15 @@ Follows the portal's task blocks: a step holds blocks, and the client reads the 
 - `get_task_schema` (`work:draft`): every block kind the portal has now, with its status, option schema and one example, plus the field types, conditions, end actions, placeholders and limits. Read it first. A new block kind in the portal needs no new release of this server.
 - `list_block_kinds` (`work:draft`): the block list alone (`?only=blocks`).
 - `preview_tasks` (`work:draft`): checks draft tasks exactly as `draft_tasks` will and saves nothing; it answers every problem with its path, the steps as the doer will see them, the planned minutes and who may approve.
+- `get_task_report` (`checks:read`): the report of one task (steps, answers, the runs with context, result and values, how each AI help answer was made) with its proof files as short-lived links of that task's own work files. It replaces `get_check_results`.
 - `list_actions` and `get_action` (`work:read`): the action items from the reader of the portal's My tasks page (view mine or all, tabs, area, kind, due, subject, about a person, a cursor). Read only. A pool item that needs a permission outside the key's scopes stays hidden from the key.
 
 ### Changed
 
 - A guided step in `draft_tasks` takes `blocks` and `require`. The old step keys `fields`, `checks` and `confirm` are gone: the portal refuses them now.
 - `draft_tasks` and `plan_growth_work` say: read `get_task_schema` first, use only the kinds it lists, and call `preview_tasks` until it has no problem.
+- `get_check_results` is replaced by `get_task_report` (the portal's `GET /api/v1/tasks/{id}/checks` is gone).
+- `write_test_plan` sends the plan as a draft task, and says when a plan is not enough: read `get_task_schema` and use `draft_tasks`. `draft_checklist` says the same.
 - `write_test_plan` and `draft_checklist` name `estimateMinutes`, `screenshot` as true or false, and the text fields; any other value is refused with its path, such as `areas[i].cases[j].screenshot`.
 
 ## [0.12.0] - 2026-11-24

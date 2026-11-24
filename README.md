@@ -111,7 +111,7 @@ If a key stops working, make a new one on the same page.
 | `work:read`     | Read tasks, task templates and task categories.                                                                                                                          |
 | `work:draft`    | Send draft tasks and check lists for approval. Read your draft batches.                                                                                                  |
 | `work:comment`  | Write notes on tasks.                                                                                                                                                    |
-| `checks:read`   | Read check list results.                                                                                                                                                 |
+| `checks:read`   | Read task reports: runs, results and proof pictures.                                                                                                                     |
 | `changes:read`  | Read the current portal set-up (settings, job roles, people and their roles, and more). Changes nothing.                                                                 |
 | `changes:draft` | Draft change sets for a person to approve. Read, withdraw and list your own sets. Never approves, applies or undoes.                                                     |
 | `records:read`  | Read people's records: work time, hiring, leave, attendance, roster, presence, tests, targets, letters, documents and pay (pay for the admin key only). Changes nothing. |
@@ -132,10 +132,10 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `list_block_kinds`        | `work:draft`    | Reads only the block kinds, each with its status, option schema and example.                                   |
 | `preview_tasks`           | `work:draft`    | Checks draft tasks as `draft_tasks` will and saves nothing: problems with paths, the doer's view, minutes.     |
 | `list_categories`         | `work:read`     | Lists the task categories the portal offers.                                                                   |
-| `get_check_results`       | `checks:read`   | Reads the test runs and skips of a check list task. File names only.                                           |
+| `get_task_report`         | `checks:read`   | Reads the report of a task: steps, answers, runs, AI help ways, proof as short-lived links of its own files.   |
 | `add_comment`             | `work:comment`  | Writes a note on a task.                                                                                       |
 | `draft_tasks`             | `work:draft`    | Sends a batch of draft tasks. A batch can hold main tasks with their sub-tasks (see below).                    |
-| `draft_checklist`         | `work:draft`    | Sends a test plan (plan JSON) as one draft with a check list.                                                  |
+| `draft_checklist`         | `work:draft`    | Sends a test plan (plan JSON) as one draft task that runs the checks on devices.                               |
 | `list_drafts`             | `work:draft`    | Lists the draft batches you sent.                                                                              |
 | `get_draft`               | `work:draft`    | Reads one draft batch, with the state, category and parent of each draft.                                      |
 | `list_change_areas`       | `changes:read`  | Lists the areas you may draft for, the kinds of change and the shape of each value. Call it first.             |

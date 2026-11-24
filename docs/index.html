@@ -327,7 +327,7 @@ footer a{color: var(--ink-2);}
         <ul>
           <li><span>Read tasks, with their steps, answers and notes</span><code>work:read</code></li>
           <li><span>Read task templates and categories</span><code>work:read</code></li>
-          <li><span>Read the results of a test check list</span><code>checks:read</code></li>
+          <li><span>Read the report of a task: runs, results and proof pictures</span><code>checks:read</code></li>
           <li><span>Send draft tasks, a main task with sub-tasks</span><code>work:draft</code></li>
           <li><span>Send a test plan as a check list draft</span><code>work:draft</code></li>
           <li><span>Write a note on a task, marked as written through the key</span><code>work:comment</code></li>
@@ -363,7 +363,7 @@ footer a{color: var(--ink-2);}
           <tr><td>Plan work and draft tasks</td><td><code>work:read</code> + <code>work:draft</code></td><td>the four above, and <code>draft_tasks</code>, <code>list_drafts</code>, <code>get_draft</code></td></tr>
           <tr><td>Write a test plan</td><td><code>work:read</code> + <code>work:draft</code></td><td>the same, and <code>draft_checklist</code></td></tr>
           <tr><td>Leave notes on tasks</td><td>add <code>work:comment</code></td><td><code>add_comment</code></td></tr>
-          <tr><td>Read test results</td><td>add <code>checks:read</code></td><td><code>get_check_results</code></td></tr>
+          <tr><td>Read test results</td><td>add <code>checks:read</code></td><td><code>get_task_report</code></td></tr>
           <tr><td>See the portal set-up</td><td><code>changes:read</code></td><td><code>list_change_areas</code> and the nine <code>read_*</code> tools</td></tr>
           <tr><td>Ask for changes, then approve them in the portal</td><td><code>changes:read</code> + <code>changes:draft</code></td><td>the same, and <code>draft_changes</code>, <code>get_change_set</code>, <code>list_change_sets</code>, <code>withdraw_change_set</code></td></tr>
         </tbody>
@@ -405,9 +405,9 @@ footer a{color: var(--ink-2);}
           <tr><td><code>get_task</code></td><td><code>work:read</code></td><td>Reads one task with its steps, answers, notes, category and sub-task count.</td></tr>
           <tr><td><code>list_templates</code></td><td><code>work:read</code></td><td>Lists the published task templates, with their category.</td></tr>
           <tr><td><code>list_categories</code></td><td><code>work:read</code></td><td>Lists the task categories the portal offers.</td></tr>
-          <tr><td><code>get_check_results</code></td><td><code>checks:read</code></td><td>Reads the test runs and skips of a check list task. File names only, no files.</td></tr>
+          <tr><td><code>get_task_report</code></td><td><code>checks:read</code></td><td>Reads the report of a task: steps, answers, runs with their results, and the proof files as short-lived links of that task's own files.</td></tr>
           <tr><td><code>draft_tasks</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Sends a batch of draft tasks. Use <code>ref</code> and <code>parentRef</code> for sub-tasks, or <code>parentId</code> for a task that exists.</td></tr>
-          <tr><td><code>draft_checklist</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Sends a test plan as one draft with a check list.</td></tr>
+          <tr><td><code>draft_checklist</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Sends a test plan as one draft task that runs the checks on devices.</td></tr>
           <tr><td><code>list_drafts</code></td><td><code>work:draft</code></td><td>Lists the draft batches you sent.</td></tr>
           <tr><td><code>get_draft</code></td><td><code>work:draft</code></td><td>Reads one draft batch, with the state of each draft.</td></tr>
           <tr><td><code>add_comment</code><span class="tag">writes</span></td><td><code>work:comment</code></td><td>Writes a note on a task, marked as written through the key.</td></tr>

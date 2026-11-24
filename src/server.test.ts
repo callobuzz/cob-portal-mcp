@@ -122,7 +122,7 @@ describe("scope filtering", () => {
 				"get_action",
 				"list_templates",
 				"list_categories",
-				"get_check_results",
+				"get_task_report",
 				"add_comment",
 				"draft_tasks",
 				"draft_checklist",
@@ -159,7 +159,7 @@ describe("scope filtering", () => {
 			get_action: "work:read",
 			list_templates: "work:read",
 			list_categories: "work:read",
-			get_check_results: "checks:read",
+			get_task_report: "checks:read",
 			add_comment: "work:comment",
 			draft_tasks: "work:draft",
 			draft_checklist: "work:draft",
@@ -172,7 +172,7 @@ describe("scope filtering", () => {
 			...Object.fromEntries(CHANGE_DRAFT.map((n) => [n, "changes:draft"])),
 			...Object.fromEntries(RECORD_READ.map((n) => [n, "records:read"])),
 		});
-		expect(visibleTools(ALL_TOOLS, ["checks:read"]).map((t) => t.name)).toEqual(["whoami", "get_check_results"]);
+		expect(visibleTools(ALL_TOOLS, ["checks:read"]).map((t) => t.name)).toEqual(["whoami", "get_task_report"]);
 	});
 });
 

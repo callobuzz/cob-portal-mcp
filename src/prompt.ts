@@ -88,7 +88,7 @@ path such as drafts[3].parentRef or drafts[2].body.steps[3].needs: fix those and
 
 /** The text of the write_test_plan prompt: the plan JSON format and the rules for writing it. */
 export function testPlanPrompt(subject: string): string {
-	return `Write a test plan for a person to run by hand, then send it to the portal as a draft check list.
+	return `Write a test plan for a person to run by hand, then send it to the portal as a draft task.
 
 Subject: ${subject || "(the product or feature the user names)"}
 
@@ -146,6 +146,13 @@ Fields of a case:
 
 The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
 device, system or browser name in a case title to ask for it; use these fields. A title like "Edge cases" asks for nothing.
+
+## When a plan is not enough
+
+This format is for a plain list of checks that a person runs on devices. For anything else, do not bend this format:
+a list to run per aisle, per client or per page, forms, proof rules, instructions, AI help prompts or inputs.
+Call the get_task_schema tool first. It lists every block, option and saved part the portal has now.
+Then write a composition and send it with draft_tasks. Call preview_tasks first to see every problem with its path.
 
 ## References
 
