@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-24
+
+Follows the portal's test plan import: a case asks for a device only by its own fields, and a check shows reference images.
+
+### Changed
+
+- `write_test_plan` names `device` as phone, tablet, laptop or both, and the new optional fields `system` (iOS, iPadOS, Android, macOS, Windows, Linux) and `browser` (Chrome, Edge, Firefox, Safari, Samsung Internet). It says never to put a device, system or browser name in a case title to ask for it.
+- `write_test_plan` explains `references` (kinds image, figma, link, file, html): an image needs an https link that opens without a sign-in; an http link or a file path is refused; a link or figma link that ends in a picture ending also shows as a picture. The example case has a system, a browser, one image and one figma reference.
+- `draft_checklist` names the same fields, the https rule and the error path form `areas[i].cases[j].references[k]`.
+
 ## [0.11.0] - 2026-11-20
 
 Follows the portal's hiring flow fix: the screening switch is gone.

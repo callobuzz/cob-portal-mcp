@@ -78,8 +78,8 @@ The portal's Profile page shows this block with your new key and the portal addr
 
 Notes:
 
-- To stay on one version, add it: `cob-portal-mcp@0.11.0`.
-- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.11.0` for one version).
+- To stay on one version, add it: `cob-portal-mcp@0.12.0`.
+- To run it straight from GitHub instead of npm, use `github:callobuzz/cob-portal-mcp` (or `#v0.12.0` for one version).
 - To use a folder copy, clone the repository and write `node <path>/dist/cli.js` in place of `npx -y ...`. On Windows write
   the path with forward slashes, for example `J:/callobuzz/mcp-servers/cob-portal-mcp/dist/cli.js`.
 
@@ -217,7 +217,8 @@ tasks go to the person or pool the admin picks, and the sub-tasks can wait so th
 ## Prompts
 
 - `write_test_plan` (optional `subject`) explains the plan JSON format (areas, cases, id, title, priority, device
-  `phone|laptop|both`, url, preconditions, steps, expected, screenshot) and the writing rules, then the agent sends the plan
+  `phone|tablet|laptop|both`, system, browser, url, preconditions, steps, expected, screenshot, references with https
+  images) and the writing rules, then the agent sends the plan
   with `draft_checklist`.
 - `plan_growth_work` (optional `goal`, `category`) explains how to plan business work as main tasks with sub-tasks in the
   portal's words: one result per task, "What to hand in" in the notes, a `doneWhen` a reviewer can check, numbers as starting

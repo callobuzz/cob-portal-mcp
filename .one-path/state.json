@@ -1,0 +1,43 @@
+{
+	"version": 2,
+	"status": "active",
+	"statusNote": "Set up 2026-11-24 by the one-path agent. This repo is a thin client of the portal API: it stores no data and owns no table. The owner of every business rule is the portal (J:/callobuzz/callobuzz-website/portal). status: auditing, active, not_applicable (SV only), waived (SV only).",
+	"level": "mapped",
+	"stack": "Node 22 + TypeScript, MCP server over stdio, HTTP client of the portal /api/v1 (no database)",
+	"source": ["src"],
+	"tests": ["src"],
+	"pathBase": "",
+	"rule": "src/RULES.md",
+	"owners": "none: no table in this repo; every write is a POST to a portal route, owned by the portal (portal/src/lib/arch/owners.ts)",
+	"guard": "pnpm test",
+	"map": "none: no database writes in this repo",
+	"checks": {
+		"fast": "pnpm test",
+		"rulebook": "node C:/Users/SV/.claude/skills/pb-one-path/toolbox/rulebook-check.mjs ."
+	},
+	"entrances": ["src/server.ts", "src/cli.ts"],
+	"writePatterns": [],
+	"writePatternsNote": "Empty on purpose: no database client in this repo. A portal write is a client.post to a /api/v1 route.",
+	"entranceImports": [],
+	"flagNames": "^(source|door|via|channel|origin|caller|entrance|mode|quiet|silent|notify|email|force|skip\\w*|bypass\\w*|noNotify|internal|asAdmin|system|restore|acceptWarnings|dryRun)$",
+	"flagAllow": [],
+	"flagAllowNote": "Each name here was reviewed: it is an honest option of a READ or a preview action, never of a write. Give the reason per name.",
+	"sendCalls": "\\b(sendMail|sendEmail|sendSms|sendPush|publishEvent)\\s*\\(",
+	"allow": [],
+	"modules": {
+		"client": {
+			"paths": ["src/"],
+			"level": "mapped",
+			"levelEvidence": "2026-11-24: no table and no database client in src/ (src/core.ts PortalClient only calls fetch on /api/v1); every tool names its one route in src/tools.ts (ALL_TOOLS, line 394); the entrances are src/cli.ts and src/server.ts (createServer, line 15). pnpm test is the fast check.",
+			"rules": "src/RULES.md",
+			"missing": [
+				"single-writer evidence in the toolbox form: a guard test that fails when src/ imports a database client or calls fetch outside PortalClient (not written)",
+				"SV reads src/RULES.md once (needed for rules-written)",
+				"a test whose title holds each rule id R-MCP-01..05 (needed for rules-enforced)",
+				"finding F5: the version has two homes, package.json version and VERSION in src/core.ts:8 (the release step bumps both by hand)",
+				"finding F5 (guide text only, SV decides whether it stays): src/prompt.ts and src/tools.ts repeat the portal's device, system, browser and reference kind lists in words; the portal's planToChecklist and planRefs are the one rule"
+			]
+		}
+	},
+	"notes": "level = the lowest module level. v1 fields kept (guard, entrances, writePatterns, allow, owners, rule, map)."
+}

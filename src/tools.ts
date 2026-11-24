@@ -503,8 +503,14 @@ export const ALL_TOOLS: AnyTool[] = [
 		title: "Send a test plan as a check list draft",
 		description:
 			"Send a test plan (the plan JSON: areas, cases) as one draft task with a check list. A person must approve it " +
-			"in the portal. Read the write_test_plan prompt first. If the portal finds problems, it lists each with its " +
-			"path; fix them and send the whole plan again.",
+			"in the portal. Read the write_test_plan prompt first. A case asks for a device only by its fields: device " +
+			"(phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, " +
+			"Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry " +
+			'references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: ' +
+			"kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; " +
+			"an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg " +
+			"also shows as a picture and must be https too. If the portal finds problems, it lists each with its path, " +
+			"such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.",
 		scope: "work:draft",
 		write: true,
 		input: {

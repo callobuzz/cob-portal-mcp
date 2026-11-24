@@ -5,7 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 // src/core.ts
 import { randomUUID } from "crypto";
-var VERSION = "0.11.0";
+var VERSION = "0.12.0";
 var DEFAULT_TIMEOUT_MS = 3e4;
 var PortalError = class extends Error {
   constructor(message, status) {
@@ -266,11 +266,17 @@ Subject: ${subject || "(the product or feature the user names)"}
           "title": "Short name of the test",
           "priority": "high",
           "device": "laptop",
+          "system": "Windows",
+          "browser": "Edge",
           "url": "/login",
           "preconditions": "You are signed out.",
           "steps": ["Open the sign-in page.", "Click the Sign in button."],
           "expected": "The page shows the message \\"Enter your email\\" under the email box.",
-          "screenshot": true
+          "screenshot": true,
+          "references": [
+            { "kind": "image", "label": "Sign-in page design", "url": "https://example.com/designs/sign-in.png", "note": "Match the spacing under the email box." },
+            { "kind": "figma", "label": "Sign-in frame in Figma", "url": "https://www.figma.com/design/AbC123/Portal?node-id=1-2" }
+          ]
         }
       ]
     }
@@ -282,12 +288,30 @@ Fields of a case:
 - id: unique, letters, digits, dash. Use the area id, a dash and a number.
 - title: a short name.
 - priority: high, medium or low.
-- device: phone, laptop or both. Default both.
+- device: phone, tablet, laptop or both. Default both.
+- system: iOS, iPadOS, Android, macOS, Windows or Linux. Optional. Only when the test needs that exact system on a real
+  device. It must run on the device: iOS on a phone, iPadOS on a tablet, Android on a phone or tablet, the others on a laptop.
+- browser: Chrome, Edge, Firefox, Safari or Samsung Internet. Optional. Only when the test needs that exact browser.
 - url: the real page path where the test starts. Optional.
 - preconditions: what must be true before step 1. Optional.
 - steps: a list of strings. Each string is one action.
 - expected: what the tester must see when the steps are done.
 - screenshot: true when the tester must attach a screenshot as proof even on a pass.
+- references: what the tester opens beside the page, such as a design to match. Optional. See below.
+
+The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
+device, system or browser name in a case title to ask for it; use these fields. A title like "Edge cases" asks for nothing.
+
+## References
+
+Each reference is { "kind", "label", "url", "note" }. label is required, note is one optional line for the tester.
+- kind: image, figma, link, file or html.
+- image: a picture the check shows, such as a design export. url is required and must start with https://. The link must
+  open without a sign-in, because the check shows it as a picture. An http link or a file path is refused.
+- figma and link: a web link. A link that ends in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture, so it
+  must start with https:// too.
+- A plan names a reference by its web link only. A file path from your computer is never taken.
+If a reference is wrong, the portal names it by its path, such as areas[0].cases[2].references[1].url.
 
 ## Writing rules
 
@@ -611,7 +635,7 @@ var ALL_TOOLS = [
   def({
     name: "draft_checklist",
     title: "Send a test plan as a check list draft",
-    description: "Send a test plan (the plan JSON: areas, cases) as one draft task with a check list. A person must approve it in the portal. Read the write_test_plan prompt first. If the portal finds problems, it lists each with its path; fix them and send the whole plan again.",
+    description: 'Send a test plan (the plan JSON: areas, cases) as one draft task with a check list. A person must approve it in the portal. Read the write_test_plan prompt first. A case asks for a device only by its fields: device (phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture and must be https too. If the portal finds problems, it lists each with its path, such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.',
     scope: "work:draft",
     write: true,
     input: {

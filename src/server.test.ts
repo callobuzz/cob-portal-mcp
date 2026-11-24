@@ -765,10 +765,24 @@ describe("prompt", () => {
 			"screenshot",
 			"draft_checklist",
 			"approves",
+			"tablet",
+			"iPadOS",
+			"Samsung Internet",
+			'"system": "Windows"',
+			'"browser": "Edge"',
+			'"kind": "image"',
+			'"kind": "figma"',
+			"must start with https://",
+			"Never put a\ndevice, system or browser name in a case title",
+			"areas[0].cases[2].references[1].url",
 		]) {
 			expect(t).toContain(word);
 		}
 		expect(t).toContain("the login page");
+		const tool = (await client.listTools()).tools.find((x) => x.name === "draft_checklist");
+		for (const word of ["Samsung Internet", "https://", "areas[i].cases[j].references[k]", "never reads the title"]) {
+			expect(tool?.description).toContain(word);
+		}
 	});
 
 	it("explains a main task with sub-tasks in the portal's words", async () => {
