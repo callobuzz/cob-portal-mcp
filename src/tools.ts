@@ -611,7 +611,7 @@ export const ALL_TOOLS: AnyTool[] = [
 			"an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg " +
 			"also shows as a picture and must be https too. A case may carry estimateMinutes (whole minutes, 0 or more) and " +
 			"screenshot (true or false); any other value is refused with its path, such as areas[i].cases[j].screenshot. " +
-			"url, preconditions and expected are text. If the portal finds problems, it lists each with its path, " +
+			"url, preconditions and expected are text. The plan may carry doneWhen (a list of lines, at most 20, each up to 300 letters). If the portal finds problems, it lists each with its path, " +
 			"such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.",
 		scope: "work:draft",
 		write: true,

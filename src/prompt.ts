@@ -97,6 +97,7 @@ Subject: ${subject || "(the product or feature the user names)"}
 \`\`\`json
 {
   "project": "Name of the product",
+  "doneWhen": ["All high priority checks have a result.", "Every failed check has a screenshot."],
   "areas": [
     {
       "id": "A01",
@@ -143,6 +144,10 @@ Fields of a case:
 - screenshot: true or false. true when the tester must attach a screenshot as proof even on a pass. Any other value is refused with its path.
 - estimateMinutes: whole minutes the test should take on one device. Optional. Use a number, 0 or more. The portal shows it as the plan's time.
 - references: what the tester opens beside the page, such as a design to match. Optional. See below.
+
+## Done when
+doneWhen is an optional list of lines that say when the tester may hand in (at most 20 lines, each up to 300 letters).
+The portal shows them on the task and in its report. Do not send a brief in the plan yet: it is refused ("brief: not used yet").
 
 The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
 device, system or browser name in a case title to ask for it; use these fields. A title like "Edge cases" asks for nothing.

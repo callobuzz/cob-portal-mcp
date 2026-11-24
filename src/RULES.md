@@ -55,6 +55,7 @@ named in each row. The code shows what IS; the portal is the truth for every bus
 - 2026-11-25: 0.13.0 (TB-07): R-MCP-06 and A-MCP-03, the tools `get_task_schema`, `list_block_kinds`, `preview_tasks`
   read the block list from the portal; the lean step takes `blocks` and `require`; `list_actions`, `get_action` (AT-09).
 - 2026-11-25: 0.13.0: estimateMinutes, screenshot true or false and the path words in the prompt and the tool text (NF-16).
+- 2026-11-25: 0.13.0: the plan prompt and `draft_checklist` name doneWhen (NF-18); a plan brief waits for the time cap decision.
 - 2026-11-25: 0.13.0 (TB-12): A-MCP-04, `get_task_report` replaces `get_check_results`; the portal plan owner names
   `planToComposition` and `planTarget` (TB-11); the prompt and `draft_checklist` send a plan as a draft task and point to
   `get_task_schema` for anything beyond a plain list of checks.
