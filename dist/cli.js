@@ -176,6 +176,9 @@ Category: ${category || "Marketing and business growth"} (call list_categories a
 - The admin approves the batch in the portal. The main tasks usually go to the admin, and the admin gives each sub-task to
   an employee later. Your key never assigns, approves, pays or sends mail.
 - Before you plan, call list_tasks with category set to read what already exists, so you add to it and do not repeat it.
+- Read the library first when the user asks for a kind of work (a test run, a post, a call list): call list_templates with
+  library true. When a ready template fits, draft the task with its templateKey and the inputs it asks for, instead of
+  writing the steps again.
 
 ## The batch
 
@@ -701,11 +704,15 @@ var ALL_TOOLS = [
   def({
     name: "list_templates",
     title: "List task templates",
-    description: "List the published task templates. A draft task can name one with templateKey.",
+    description: "List the published task templates. A draft task can name one with templateKey. With library true it lists only the template library: ready templates per kind of work (library_kind, kind_label), each with its description, minutes and the inputs it asks for. Read the library first when the user asks for a kind of work.",
     scope: "work:read",
     write: false,
-    input: {},
-    handler: (_i, ctx) => ctx.client.get("/api/v1/templates")
+    input: {
+      library: z.boolean().optional().describe(
+        "true lists only the template library (ready templates per kind of work) instead of every published template."
+      )
+    },
+    handler: (i, ctx) => ctx.client.get("/api/v1/templates", { library: i.library ? 1 : void 0 })
   }),
   def({
     name: "get_task_schema",

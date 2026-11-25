@@ -613,11 +613,21 @@ export const ALL_TOOLS: AnyTool[] = [
 	def({
 		name: "list_templates",
 		title: "List task templates",
-		description: "List the published task templates. A draft task can name one with templateKey.",
+		description:
+			"List the published task templates. A draft task can name one with templateKey. " +
+			"With library true it lists only the template library: ready templates per kind of work (library_kind, kind_label), " +
+			"each with its description, minutes and the inputs it asks for. Read the library first when the user asks for a kind of work.",
 		scope: "work:read",
 		write: false,
-		input: {},
-		handler: (_i, ctx) => ctx.client.get("/api/v1/templates"),
+		input: {
+			library: z
+				.boolean()
+				.optional()
+				.describe(
+					"true lists only the template library (ready templates per kind of work) instead of every published template.",
+				),
+		},
+		handler: (i, ctx) => ctx.client.get("/api/v1/templates", { library: i.library ? 1 : undefined }),
 	}),
 	def({
 		name: "get_task_schema",

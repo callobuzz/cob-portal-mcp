@@ -442,6 +442,24 @@ describe("change tools (M26)", () => {
 		expect(ALL_TOOLS.find((t) => t.name === "read_resources")?.description).toContain("labels only");
 	});
 
+	it("library (TB-33): list_templates with library true reads the template library; without it, every published template", async () => {
+		const { client, calls } = await connect(["work:read", "work:draft"]);
+		await client.callTool({ name: "list_templates", arguments: { library: true } });
+		await client.callTool({ name: "list_templates", arguments: {} });
+		const [lib, all] = calls as [Call, Call];
+		expect([lib.method, lib.url.pathname, lib.url.searchParams.get("library")]).toEqual([
+			"GET",
+			"/api/v1/templates",
+			"1",
+		]);
+		expect([all.url.pathname, all.url.searchParams.has("library")]).toEqual(["/api/v1/templates", false]);
+		expect(ALL_TOOLS.find((t) => t.name === "list_templates")?.description).toContain("Read the library first");
+		const p = await client.getPrompt({ name: "plan_growth_work", arguments: { goal: "", category: "" } });
+		expect(((p.messages[0] as { content: unknown }).content as { text: string }).text).toContain(
+			"Read the library first when the user asks for a kind of work",
+		);
+	});
+
 	it("series (TB-24): read_series and read_triggers read their areas; the series reads call their routes", async () => {
 		const { client, calls } = await connect(["changes:read", "work:read"]);
 		await client.callTool({ name: "read_series", arguments: { search: "client", archived: true } });

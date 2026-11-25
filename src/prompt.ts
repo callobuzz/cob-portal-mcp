@@ -12,6 +12,9 @@ Category: ${category || "Marketing and business growth"} (call list_categories a
 - The admin approves the batch in the portal. The main tasks usually go to the admin, and the admin gives each sub-task to
   an employee later. Your key never assigns, approves, pays or sends mail.
 - Before you plan, call list_tasks with category set to read what already exists, so you add to it and do not repeat it.
+- Read the library first when the user asks for a kind of work (a test run, a post, a call list): call list_templates with
+  library true. When a ready template fits, draft the task with its templateKey and the inputs it asks for, instead of
+  writing the steps again.
 
 ## The batch
 
