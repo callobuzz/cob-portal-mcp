@@ -338,7 +338,7 @@ const DRAFT_FACTS =
 	" candidate_owners (update): target round:<id> or applications; after { owner: person id or email or null (shared), applicationIds (with target applications), onlyWithoutOwner }. Approved in the portal, applied as Give to." +
 	" reimburse_kinds (admin key only) and reimburse_courses: after fields as in read_reimburse_kinds and read_reimburse_courses; money in paise; a request or a payment is never drafted." +
 	" work_series (create, update, archive): code (capital letters, never changes after the first task), name, owner, defaultTemplate, defaultInputs, githubRepo; read_series reads them." +
-	' work_triggers (create, update, archive, restore): series (a code, or "$ref:<name>" of a work_series item of the same set), label, onKind, onMatch, template, title, inputs, raises, replaceWaiting; a key never sends mode or assignRule (a rule that gives tasks is made in the portal); read_triggers reads them.' +
+	' work_triggers (create, update, archive, restore): series (a code, or "$ref:<name>" of a work_series item of the same set), label, onKind, onMatch, template, title, inputs, raises, replaceWaiting; a key never sends mode or assignRule of an event rule (a rule that gives tasks is made in the portal); read_triggers reads them. A schedule of a template is also a rule here, and ONLY the admin\'s key drafts it (any other key is refused): create { mode: "give", template (key of a published single template, one schedule each), schedule: { every (daily, weekly or monthly), minute (0 to 1439 after midnight IST), weekday (sun..sat, weekly only) }, assignRule: { staffRole, jobRoleId, perPerson }, active }; update with the schedule rule id as target and mode "give" plus the parts that change; archive and restore switch it off and on. Only the admin approves it.' +
 	" The shift ids of roster_plans and patterns come from read_shifts." +
 	` ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that.` +
 	" LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute." +
@@ -961,7 +961,7 @@ export const ALL_TOOLS: AnyTool[] = [
 	stateTool(
 		"read_triggers",
 		"Read the rules that make tasks",
-		"rules that make tasks from the events of a series (drafted in work_triggers): each rule's series, event, template, mode (a key drafts only rules that make drafts), approver and whether it is active",
+		"rules that make tasks from the events of a series (drafted in work_triggers): each rule's series, event, template, mode (a key drafts only rules that make drafts; the admin's key also drafts schedules), approver and whether it is active; series SCH holds the schedules, each with its schedule and assignRule",
 		"work_triggers",
 		{ series: z.string().min(1).max(20).optional().describe("Only the rules of this series code.") },
 		(i) => ({ series: i.series as string | undefined }),
@@ -1073,7 +1073,12 @@ export const ALL_TOOLS: AnyTool[] = [
 				return { offices, settings };
 			}),
 	}),
-	stateTool("read_templates_full", "Read task templates in full", "task templates with their repeats", "templates"),
+	stateTool(
+		"read_templates_full",
+		"Read task templates in full",
+		"task templates with their settings (a template holds no schedule: a schedule is a rule in work_triggers, read with read_triggers and series SCH)",
+		"templates",
+	),
 	stateTool(
 		"read_worktime_rules",
 		"Read work time rules per person",

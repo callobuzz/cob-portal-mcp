@@ -160,7 +160,7 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `read_holidays`           | `changes:read`  | Reads holidays (`year`).                                                                                        |
 | `read_shifts`             | `changes:read`  | Reads shifts and shift patterns.                                                                                |
 | `read_checkin_places`     | `changes:read`  | Reads offices and the check-in place settings.                                                                  |
-| `read_templates_full`     | `changes:read`  | Reads task templates with their repeats.                                                                        |
+| `read_templates_full`     | `changes:read`  | Reads task templates with their settings. A schedule is a rule in `work_triggers` (series SCH).                 |
 | `read_access_roles`       | `changes:read`  | Reads access roles with their permissions and holders. Admin key only.                                          |
 | `read_access_presets`     | `changes:read`  | Reads the permissions each job role, designation and department gives. Admin key only.                          |
 | `read_person_access`      | `changes:read`  | Reads what one person may do and why (`person`). Admin key only.                                                |
