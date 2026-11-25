@@ -126,7 +126,7 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 | `whoami`                  | none            | Shows the person, the key name, its scopes and its end date.                                                    |
 | `list_tasks`              | `work:read`     | Lists tasks (`scope` mine or team, `status`, `limit`, `cursor`, `category`, `parent_id`, `assignee`, `title`).  |
 | `get_task`                | `work:read`     | Reads one task with its steps, answers, notes, category, parent and sub-task count.                             |
-| `list_actions`            | `work:read`     | Lists action items as on My tasks (`view`, `tab`, `area`, `kind`, `due`, `subject`, `about_person`, `cursor`).  |
+| `list_actions`            | `work:read`     | Lists action items as on My tasks (`view` mine, team or all, `tab`, `area`, `kind`, `due`, `subject`, `about_person`, `cursor`). |
 | `get_action`              | `work:read`     | Reads one action item in your view (`action_id`). Read only.                                                    |
 | `list_templates`          | `work:read`     | Lists the published task templates, with their category. `library: true` lists only the template library.      |
 | `get_task_schema`         | `work:draft`    | Reads what a task is made of: every block kind with its status, options and example, fields, limits. First.     |

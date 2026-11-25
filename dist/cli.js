@@ -668,11 +668,11 @@ var ALL_TOOLS = [
   def({
     name: "list_actions",
     title: "List action items",
-    description: "List what waits for someone, from the same reader as the portal's My tasks page. view mine: the key's person's own items; view all: everyone's (only for the admin's key or a person who may see every action item). Each item says who must act, since when and when it is due, with a link to open in the portal. The answer is one page: items, has_more, cursor and counts (total, overdue, per tab and per kind). The page size is a portal setting. A pool item that needs a permission outside the key's scopes stays hidden from this key. Read only: a key never opens, snoozes, decides or closes an item; the person does that in the portal.",
+    description: "List what waits for someone, from the same reader as the portal's My tasks page. view mine: the key's person's own items; view team: the items that wait for, or are about, anyone below the key's person in the manager tree (only for a person with someone below them; refused otherwise); view all: everyone's (only for the admin's key or a person who may see every action item). Each item says who must act, since when and when it is due, with a link to open in the portal. The answer is one page: items, has_more, cursor and counts (total, overdue, per tab and per kind). The page size is a portal setting. A pool item that needs a permission outside the key's scopes stays hidden from this key. Read only: a key never opens, snoozes, decides or closes an item; the person does that in the portal.",
     scope: "work:read",
     write: false,
     input: {
-      view: z.enum(["mine", "all"]).optional().describe("Default mine."),
+      view: z.enum(["mine", "team", "all"]).optional().describe("Default mine."),
       tab: z.enum(["todo", "upcoming", "waiting", "snoozed", "done"]).optional().describe("Default todo."),
       area: z.string().min(1).optional().describe("Only items of this area, for example hiring or work."),
       kind: z.string().min(1).optional().describe("Only items of this kind (the counts list the kinds)."),

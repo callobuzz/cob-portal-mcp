@@ -1179,6 +1179,12 @@ describe("WP-X22: the block list comes from the portal", () => {
 		const bad = await client.callTool({ name: "list_actions", arguments: { cursor: "next" } });
 		expect(bad.isError).toBe(true);
 		expect(calls).toHaveLength(2);
+		// The Team view (AT-27): the key's person's team, passed as it is.
+		await client.callTool({ name: "list_actions", arguments: { view: "team" } });
+		expect(Object.fromEntries((calls[2] as Call).url.searchParams)).toEqual({ view: "team" });
+		const wrong = await client.callTool({ name: "list_actions", arguments: { view: "below" } });
+		expect(wrong.isError).toBe(true);
+		expect(calls).toHaveLength(3);
 	});
 });
 
