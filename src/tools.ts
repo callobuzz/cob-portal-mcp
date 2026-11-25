@@ -225,6 +225,7 @@ const AREAS = [
 	"candidate_owners",
 	"reimburse_kinds",
 	"reimburse_courses",
+	"work_resources",
 ] as const;
 
 /** The words every change tool tells the model. Nothing changes until a person approves the set in the portal. */
@@ -717,6 +718,27 @@ export const ALL_TOOLS: AnyTool[] = [
 		"Read the course list",
 		"the suggested courses (drafted in reimburse_courses): title, provider, https link, price in paise (0 is free), for everyone or job roles",
 		"reimburse_courses",
+	),
+	stateTool(
+		"read_resources",
+		"Read resources (where to work)",
+		"resources the key person may see (where to work, drafted in work_resources): key, kind (link, web_app, repo, file, document, place, image_set, other), label, address, owner, version, named files, outside access with its ticks (a person ticks them in the portal, never a key), and the count of setup steps. Logins show as labels only; no secret is ever in it",
+		"work_resources",
+		{
+			search: z.string().min(1).optional().describe("Part of a key or a label."),
+			kind: z
+				.enum(["link", "web_app", "repo", "file", "document", "place", "image_set", "other"])
+				.optional()
+				.describe("Only this kind of resource."),
+			archived: z.boolean().optional().describe("true lists the archived resources instead of the live ones."),
+			page: z.number().int().min(1).optional().describe("The page to read, from 1 (50 resources a page)."),
+		},
+		(i) => ({
+			q: i.search as string | undefined,
+			kind: i.kind as string | undefined,
+			archived: i.archived ? 1 : undefined,
+			page: i.page as number | undefined,
+		}),
 	),
 	stateTool(
 		"read_leave_policies",

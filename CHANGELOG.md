@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `draft_tasks` and `preview_tasks` take `series` (the code of a task series, for example CA) and `seriesRef` (a build or a month) on each task. The portal gives the task its code (CA-17) when it is approved.
+- `read_resources` reads the resources (where to work: links, web apps, repos, files, places, image sets) from `GET /api/v1/state/work_resources` (scope `changes:read`), with `search`, `kind`, `archived` and `page`. Logins show as labels only. `draft_changes` takes the area `work_resources` (create, update, archive, restore); a key never ticks outside access.
 
 ## [0.13.0] - 2026-11-25
 

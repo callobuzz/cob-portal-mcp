@@ -59,6 +59,7 @@ const CHANGE_READ = [
 	"read_leave_types",
 	"read_reimburse_kinds",
 	"read_reimburse_courses",
+	"read_resources",
 	"read_leave_policies",
 	"read_offers",
 	"read_offer_templates",
@@ -403,6 +404,23 @@ describe("change tools (M26)", () => {
 		expect(r.url.pathname).toBe("/api/v1/state/reimbursements");
 		expect(r.url.searchParams.get("status")).toBe("verified");
 		expect(r.url.searchParams.get("from")).toBe("2026-11-01");
+	});
+
+	it("resources (TB-14): read_resources calls the work_resources area with its query; logins show as labels only", async () => {
+		const { client, calls } = await connect(["changes:read"]);
+		await client.callTool({
+			name: "read_resources",
+			arguments: { search: "staging", kind: "repo", archived: true, page: 2 },
+		});
+		const [r] = calls as [Call];
+		expect(r.method).toBe("GET");
+		expect(r.url.pathname).toBe("/api/v1/state/work_resources");
+		const q = r.url.searchParams;
+		expect([q.get("q"), q.get("kind"), q.get("archived"), q.get("page")]).toEqual(["staging", "repo", "1", "2"]);
+		const bad = await client.callTool({ name: "read_resources", arguments: { kind: "token" } });
+		expect(bad.isError).toBe(true);
+		expect(calls).toHaveLength(1);
+		expect(ALL_TOOLS.find((t) => t.name === "read_resources")?.description).toContain("labels only");
 	});
 
 	it("0.10.0: the holiday picks and set-up reads call their areas; the texts name the new fields and rules", async () => {
