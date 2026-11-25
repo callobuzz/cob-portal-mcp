@@ -813,8 +813,8 @@ describe("prompt", () => {
 			'"estimateMinutes": 10',
 			"screenshot: true or false",
 			"areas[1].cases[0].screenshot",
-				'"doneWhen": ["All high priority checks have a result."',
-				"## Done when",
+			'"doneWhen": ["All high priority checks have a result."',
+			"## Done when",
 		]) {
 			expect(t).toContain(word);
 		}
@@ -827,7 +827,7 @@ describe("prompt", () => {
 			"never reads the title",
 			"estimateMinutes",
 			"areas[i].cases[j].screenshot",
-				"doneWhen",
+			"doneWhen",
 		]) {
 			expect(tool?.description).toContain(word);
 		}
