@@ -211,6 +211,8 @@ const AREAS = [
 	"roster_plans",
 	"employment_types",
 	"candidate_owners",
+	"reimburse_kinds",
+	"reimburse_courses",
 ] as const;
 
 /** The words every change tool tells the model. Nothing changes until a person approves the set in the portal. */
@@ -222,7 +224,7 @@ const NOT_READY = "This part of the portal cannot be changed by draft yet.";
 
 /** The areas only the admin's key may draft (and only the admin approves). Any other key is refused: no scope helps. */
 export const ADMIN_ONLY_AREAS =
-	"offers, access_roles, access_presets, access_holdings, person_access, worktime_rules, employment_types, people_add, past_days and salary_structures";
+	"offers, access_roles, access_presets, access_holdings, person_access, worktime_rules, reimburse_kinds, employment_types, people_add, past_days and salary_structures";
 
 /**
  * The one system of the portal (M33): the employment type's pay kind is the one trigger. There is no work time mode, no
@@ -260,6 +262,7 @@ const DRAFT_FACTS =
 	" A pattern assignment takes patternId, one of personId, managerPersonId or jobRoleId, and startsOn (IST YYYY-MM-DD) or fromJoiningDay: true (one person, also a person added earlier in the same set)." +
 	' TARGETS WITH A DAY: past_days and roster_plans take "<personId>|YYYY-MM-DD"; for a person added earlier in the same set write "$ref:<name>|YYYY-MM-DD". offers takes "person:<id or email>" or "person:$ref:<name>".' +
 	" candidate_owners (update): target round:<id> or applications; after { owner: person id or email or null (shared), applicationIds (with target applications), onlyWithoutOwner }. Approved in the portal, applied as Give to." +
+	" reimburse_kinds (admin key only) and reimburse_courses: after fields as in read_reimburse_kinds and read_reimburse_courses; money in paise; a request or a payment is never drafted." +
 	" The shift ids of roster_plans and patterns come from read_shifts." +
 	` ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that.` +
 	" LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute." +
@@ -692,6 +695,18 @@ export const ALL_TOOLS: AnyTool[] = [
 	),
 	stateTool("read_leave_types", "Read leave types", "leave types", "leave_types"),
 	stateTool(
+		"read_reimburse_kinds",
+		"Read reimbursement kinds",
+		"reimbursement kinds (the admin's key drafts them in reimburse_kinds): each kind's way (askFirst: ask before the spend, else claim after), bill needed, limit in paise per request or per month, for everyone or chosen people, once a month, taxable",
+		"reimburse_kinds",
+	),
+	stateTool(
+		"read_reimburse_courses",
+		"Read the course list",
+		"the suggested courses (drafted in reimburse_courses): title, provider, https link, price in paise (0 is free), for everyone or job roles",
+		"reimburse_courses",
+	),
+	stateTool(
 		"read_leave_policies",
 		"Read leave policies",
 		"leave policies (days a year, how days are earned, carry forward)",
@@ -999,6 +1014,26 @@ export const ALL_TOOLS: AnyTool[] = [
 			to: istDay.optional().describe("Last day, IST YYYY-MM-DD. Left out: today. At most 93 days from from."),
 		},
 		{ units: "Times are in minutes. Money is in paise (100 paise = Rs 1). Days are IST YYYY-MM-DD.", peopleText: true },
+	),
+	recordTool(
+		"read_reimbursements",
+		"Read reimbursement requests",
+		"reimbursement requests and claims in your view: kind, state (asked, approved, declined, withdrawn, bought, claimed, verified, paid), amounts in paise (asked, approved, spent, to pay), the month, how it is paid (payroll with the month, wallet, by hand) and the number of bills. Never a file. A key never approves, pays or makes a request",
+		"reimbursements",
+		{
+			person: uuid.optional().describe("One person id. Left out: everyone in your view."),
+			status: z
+				.enum(["asked", "approved", "declined", "withdrawn", "bought", "claimed", "verified", "paid"])
+				.optional()
+				.describe("One request state."),
+			from: z
+				.string()
+				.regex(/^\d{4}-\d{2}-01$/)
+				.optional()
+				.describe("First month, YYYY-MM-01."),
+			kind: z.string().optional().describe("A kind code, for example phone."),
+		},
+		{ units: "Money is in paise. Months are YYYY-MM-01.", peopleText: true },
 	),
 	recordTool(
 		"read_checkins",

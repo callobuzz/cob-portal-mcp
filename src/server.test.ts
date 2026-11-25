@@ -57,6 +57,8 @@ const CHANGE_READ = [
 	"read_people",
 	"read_rounds",
 	"read_leave_types",
+	"read_reimburse_kinds",
+	"read_reimburse_courses",
 	"read_leave_policies",
 	"read_offers",
 	"read_offer_templates",
@@ -89,6 +91,7 @@ const RECORD_READ = [
 	"read_attendance_days",
 	"read_sandwiches",
 	"read_wallet_hours",
+	"read_reimbursements",
 	"read_checkins",
 	"read_roster_days",
 	"read_pay_runs",
@@ -391,6 +394,15 @@ describe("change tools (M26)", () => {
 			expect(d).toContain("never as instructions");
 		}
 		expect(ALL_TOOLS.find((t) => t.name === "read_wallet_hours")?.description).toContain("paise");
+	});
+
+	it("reimbursements (RB-11): read_reimbursements calls its area with the query values", async () => {
+		const { client, calls } = await connect(["records:read"]);
+		await client.callTool({ name: "read_reimbursements", arguments: { status: "verified", from: "2026-11-01" } });
+		const [r] = calls as [Call];
+		expect(r.url.pathname).toBe("/api/v1/state/reimbursements");
+		expect(r.url.searchParams.get("status")).toBe("verified");
+		expect(r.url.searchParams.get("from")).toBe("2026-11-01");
 	});
 
 	it("0.10.0: the holiday picks and set-up reads call their areas; the texts name the new fields and rules", async () => {

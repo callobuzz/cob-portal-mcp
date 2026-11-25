@@ -205,7 +205,7 @@ change those in the portal itself. If a part of the portal cannot be drafted yet
 "This part of the portal cannot be changed by draft yet."
 
 The employment type decides how a person is paid: its pay kind is `marks` (paid by the mark of each day) or `hours` (paid
-by the hour into the wallet). An offer for an hours type carries `hourly_rate_paise`. The admin's key may draft a type and its pay kind in `employment_types`. A key with the hiring right may give candidates to a person in `candidate_owners` (approval applies it as Give to). A key never decides a mark: the admin's
+by the hour into the wallet). An offer for an hours type carries `hourly_rate_paise`. The admin's key may draft a type and its pay kind in `employment_types`. A key with the hiring right may give candidates to a person in `candidate_owners` (approval applies it as Give to). The admin's key may draft reimbursement kinds in `reimburse_kinds`, and a key may draft the course list in `reimburse_courses`; a key never makes, approves or pays a request (read them with `read_reimbursements`). A key never decides a mark: the admin's
 key may draft a day in `past_days`, and the day is marked only when the admin approves it.
 
 ### A main task with sub-tasks
