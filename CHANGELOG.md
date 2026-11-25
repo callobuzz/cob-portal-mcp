@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `draft_tasks` and `preview_tasks` take `series` (the code of a task series, for example CA) and `seriesRef` (a build or a month) on each task. The portal gives the task its code (CA-17) when it is approved.
+
 ## [0.13.0] - 2026-11-25
 
 Follows the portal's task blocks: a step holds blocks, and the client reads the block list from the portal at run time.

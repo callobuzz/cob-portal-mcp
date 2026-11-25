@@ -178,6 +178,18 @@ const draftTask = z
 			.describe("The refs of other drafts in this batch that this task waits for."),
 		needsIds: z.array(uuid).max(20).optional().describe("Ids of existing tasks in the team that this task waits for."),
 		askTo: z.enum(["giver", "reviewer"]).optional().describe("Who answers the person's questions on this task."),
+		series: z
+			.string()
+			.regex(/^[A-Z]{2,12}$/)
+			.optional()
+			.describe("The code of the series this task belongs to, for example CA."),
+		seriesRef: z
+			.string()
+			.trim()
+			.min(1)
+			.max(120)
+			.optional()
+			.describe("The ref of this task in its series: a build or a month."),
 	})
 	.strict();
 

@@ -689,6 +689,18 @@ describe("requests", () => {
 		expect((calls[0] as Call).body).toEqual({ title: "Guided", tasks });
 	});
 
+	it("sends series and seriesRef as they are, and refuses a series code in small letters before any call", async () => {
+		const { client, calls } = await connect(["work:draft"]);
+		const tasks = [{ title: "Test build 41", series: "CA", seriesRef: "build 41" }];
+		const r = await client.callTool({ name: "draft_tasks", arguments: { title: "Builds", tasks } });
+		expect(r.isError).toBeFalsy();
+		expect((calls[0] as Call).body).toEqual({ title: "Builds", tasks });
+		const bad = await connect(["work:draft"]);
+		const r2 = await bad.client.callTool({ name: "draft_tasks", arguments: { title: "B", tasks: [{ title: "T", series: "ca" }] } });
+		expect(r2.isError).toBe(true);
+		expect(bad.calls).toHaveLength(0);
+	});
+
 	it("refuses a guided step with an unknown key before any call", async () => {
 		const { client, calls } = await connect(["work:draft"]);
 		const r = await client.callTool({
