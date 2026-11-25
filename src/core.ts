@@ -5,7 +5,7 @@
 
 import { randomUUID } from "node:crypto";
 
-export const VERSION = "0.13.0";
+export const VERSION = "0.14.0";
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
 export class PortalError extends Error {
@@ -119,7 +119,8 @@ export class PortalClient {
 		this.fetchImpl = fetchImpl ?? fetch;
 	}
 
-	private async send(method: "GET" | "POST", path: string, query?: Query, body?: unknown): Promise<unknown> {
+	private async send(method: "GET" | "POST" | "PUT", path: string, query?: Query, body?: unknown): Promise<unknown> {
+		const sends = method !== "GET";
 		const url = new URL(`${this.config.url}${path}`);
 		for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
 		const headers: Record<string, string> = {
@@ -127,7 +128,7 @@ export class PortalClient {
 			Accept: "application/json",
 			"User-Agent": `cob-portal-mcp/${VERSION}`,
 		};
-		if (method === "POST") {
+		if (sends) {
 			headers["Content-Type"] = "application/json";
 			// A new key for each tool call, so a retry of one call cannot make a second draft or note.
 			headers["Idempotency-Key"] = randomUUID();
@@ -137,7 +138,7 @@ export class PortalClient {
 			res = await this.fetchImpl(url, {
 				method,
 				headers,
-				body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+				body: sends ? JSON.stringify(body ?? {}) : undefined,
 				// Never follow a redirect: the key would go with the request to wherever it points.
 				redirect: "manual",
 				signal: AbortSignal.timeout(this.config.timeoutMs),
@@ -180,6 +181,10 @@ export class PortalClient {
 
 	post<T = unknown>(path: string, body: unknown): Promise<T> {
 		return this.send("POST", path, undefined, body) as Promise<T>;
+	}
+
+	put<T = unknown>(path: string, body: unknown): Promise<T> {
+		return this.send("PUT", path, undefined, body) as Promise<T>;
 	}
 
 	me(): Promise<Me> {

@@ -25,6 +25,8 @@ named in each row. The code shows what IS; the portal is the truth for every bus
 | A-MCP-02 | Send a test plan as a check list draft                 | `src/tools.ts` readPlan                | the tool `draft_checklist` through `src/server.ts`                                       | - (the portal makes a draft; a person approves)                                 | -      |
 | A-MCP-03 | Read the task schema and preview drafts                | `src/tools.ts` (pass-through handlers) | the tools `get_task_schema`, `list_block_kinds`, `preview_tasks` through `src/server.ts` | - (nothing is saved)                                                            | -      |
 | A-MCP-04 | Read the report of a task                              | `src/tools.ts` (pass-through handler)  | the tool `get_task_report` through `src/server.ts` (scope `checks:read`)                 | - (read only; the portal signs links of the task's own work files only, WP-X20) | -      |
+| A-MCP-05 | Send an event of a series                              | `src/tools.ts` (pass-through handler)  | the tool `send_event` through `src/server.ts` (scope `work:events`)                      | - (the portal's rules make drafts; a person approves, WP-X60)                   | -      |
+| A-MCP-06 | Replace or withdraw a draft batch                      | `src/tools.ts` (pass-through handlers) | the tools `replace_draft` (PUT), `withdraw_draft` through `src/server.ts` (`work:draft`) | - (the portal allows it only while the batch waits whole, WP-X59)               | -      |
 
 ## Rules (always true, whoever calls)
 
@@ -39,14 +41,14 @@ named in each row. The code shows what IS; the portal is the truth for every bus
 
 ## Cases
 
-| action   | case                                               | expected                                                | proof                                                                            |
-| -------- | -------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| A-MCP-01 | the key lacks the scope                            | the tool is not offered                                 | test: "hides the tools of a scope the key lacks"                                 |
-| A-MCP-01 | second press                                       | each POST has a new Idempotency-Key; the portal decides | test: "sends a new Idempotency-Key with each POST"                               |
-| A-MCP-01 | the portal answers a web page or is down           | a plain error, no key in it                             | test: "refuses a web page in place of API data", "reports an unreachable portal" |
-| A-MCP-02 | plan text that is not JSON                         | refused before any call                                 | test: "reports plan text that is not JSON without calling the portal"            |
-| A-MCP-02 | a bad value (device, system, browser, a reference) | the portal's error with its path, passed on as given    | test: "passes code, message and each details path to the agent"                  |
-| A-MCP-02 | undo                                               | - (a draft waits for a person; nothing to undo here)    | -                                                                                |
+| action   | case                                               | expected                                                       | proof                                                                                               |
+| -------- | -------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A-MCP-01 | the key lacks the scope                            | the tool is not offered                                        | test: "hides the tools of a scope the key lacks"                                                    |
+| A-MCP-01 | second press                                       | each POST or PUT has a new Idempotency-Key; the portal decides | test: "sends a new Idempotency-Key with each POST", "replace_draft puts the tasks on the batch ..." |
+| A-MCP-01 | the portal answers a web page or is down           | a plain error, no key in it                                    | test: "refuses a web page in place of API data", "reports an unreachable portal"                    |
+| A-MCP-02 | plan text that is not JSON                         | refused before any call                                        | test: "reports plan text that is not JSON without calling the portal"                               |
+| A-MCP-02 | a bad value (device, system, browser, a reference) | the portal's error with its path, passed on as given           | test: "passes code, message and each details path to the agent"                                     |
+| A-MCP-02 | undo                                               | - (a draft waits for a person; nothing to undo here)           | -                                                                                                   |
 
 ## Changelog
 
@@ -59,3 +61,7 @@ named in each row. The code shows what IS; the portal is the truth for every bus
 - 2026-11-25: 0.13.0 (TB-12): A-MCP-04, `get_task_report` replaces `get_check_results`; the portal plan owner names
   `planToComposition` and `planTarget` (TB-11); the prompt and `draft_checklist` send a plan as a draft task and point to
   `get_task_schema` for anything beyond a plain list of checks.
+- 2026-11-26: 0.14.0 (TB-24 part 2k, TE-03, TE11-A1, TB-13, TB-31): A-MCP-05 `send_event` (scope `work:events`), A-MCP-06
+  `replace_draft` (the client's first PUT) and `withdraw_draft`; the reads `list_series`, `get_item_history`, `list_raised`,
+  `get_estimate`, `read_series`, `read_triggers`; a draft task takes `place`, `leadName`, `leadPhone`, `inputs` and `people`,
+  a lean step `place` and `kind` (plain text: the portal holds the lists and names a wrong value by its path).

@@ -331,6 +331,7 @@ footer a{color: var(--ink-2);}
           <li><span>Send draft tasks, a main task with sub-tasks</span><code>work:draft</code></li>
           <li><span>Send a test plan as a check list draft</span><code>work:draft</code></li>
           <li><span>Write a note on a task, marked as written through the key</span><code>work:comment</code></li>
+          <li><span>Send an event of a series (a build, a client reply), so the portal's rules draft the follow-up</span><code>work:events</code></li>
         </ul>
       </div>
       <div class="panel-box">
@@ -364,6 +365,7 @@ footer a{color: var(--ink-2);}
           <tr><td>Write a test plan</td><td><code>work:read</code> + <code>work:draft</code></td><td>the same, and <code>draft_checklist</code></td></tr>
           <tr><td>Leave notes on tasks</td><td>add <code>work:comment</code></td><td><code>add_comment</code></td></tr>
           <tr><td>Read test results</td><td>add <code>checks:read</code></td><td><code>get_task_report</code></td></tr>
+          <tr><td>Send builds and other events of a series</td><td><code>work:read</code> + <code>work:events</code></td><td><code>list_series</code> and <code>send_event</code></td></tr>
           <tr><td>See the portal set-up</td><td><code>changes:read</code></td><td><code>list_change_areas</code> and the nine <code>read_*</code> tools</td></tr>
           <tr><td>Ask for changes, then approve them in the portal</td><td><code>changes:read</code> + <code>changes:draft</code></td><td>the same, and <code>draft_changes</code>, <code>get_change_set</code>, <code>list_change_sets</code>, <code>withdraw_change_set</code></td></tr>
         </tbody>
@@ -410,6 +412,13 @@ footer a{color: var(--ink-2);}
           <tr><td><code>draft_checklist</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Sends a test plan as one draft task that runs the checks on devices.</td></tr>
           <tr><td><code>list_drafts</code></td><td><code>work:draft</code></td><td>Lists the draft batches you sent.</td></tr>
           <tr><td><code>get_draft</code></td><td><code>work:draft</code></td><td>Reads one draft batch, with the state of each draft.</td></tr>
+          <tr><td><code>replace_draft</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Replaces every draft of your batch while it waits whole. A decided draft blocks it.</td></tr>
+          <tr><td><code>withdraw_draft</code><span class="tag">writes</span></td><td><code>work:draft</code></td><td>Takes back your batch while it waits whole, with a reason.</td></tr>
+          <tr><td><code>get_estimate</code></td><td><code>work:read</code></td><td>Reads the time the portal learned for a template, a step or an item kind. Only a suggestion.</td></tr>
+          <tr><td><code>list_series</code></td><td><code>work:read</code></td><td>Lists the task series: code, name, owner, tasks made and newest refs.</td></tr>
+          <tr><td><code>get_item_history</code></td><td><code>work:read</code></td><td>Reads the result of each item of a series step, ref by ref.</td></tr>
+          <tr><td><code>list_raised</code></td><td><code>work:read</code></td><td>Lists the tasks raised from the runs of a series, with their state.</td></tr>
+          <tr><td><code>send_event</code><span class="tag">writes</span></td><td><code>work:events</code></td><td>Sends one event of a series. The portal's rules make drafts from it; the same event twice changes nothing.</td></tr>
           <tr><td><code>add_comment</code><span class="tag">writes</span></td><td><code>work:comment</code></td><td>Writes a note on a task, marked as written through the key.</td></tr>
           <tr><td><code>list_change_areas</code></td><td><code>changes:read</code></td><td>Lists the areas you may draft for, the kinds of change and the shape of each value. Call it first.</td></tr>
           <tr><td><code>read_settings</code></td><td><code>changes:read</code></td><td>Reads settings by group, search words or only the changed ones.</td></tr>
@@ -476,7 +485,7 @@ footer a{color: var(--ink-2);}
         <h3 style="margin-top: var(--s6)">Other ways to run it</h3>
         <dl>
           <dt>Stay on one version</dt>
-          <dd>Write <code>cob-portal-mcp@0.13.0</code> in place of <code>cob-portal-mcp</code>.</dd>
+          <dd>Write <code>cob-portal-mcp@0.14.0</code> in place of <code>cob-portal-mcp</code>.</dd>
           <dt>Straight from GitHub</dt>
           <dd>Write <code>github:callobuzz/cob-portal-mcp</code>. The built files are in the repository, so nothing is built on your computer.</dd>
           <dt>A folder copy</dt>

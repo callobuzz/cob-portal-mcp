@@ -8,10 +8,10 @@ This file guides Claude Code in this repository. Read it first in every session.
 (Claude Code, Claude Desktop, any MCP client) read tasks and send **drafts** and **notes** to the portal, with a
 personal API key. It runs on the user's computer over stdio and calls the portal's HTTP API.
 
-- Version 0.13.0. Licence MIT, Copyright 2026 Callobuzz. Public repository `callobuzz/cob-portal-mcp` and npm package
+- Version 0.14.0. Licence MIT, Copyright 2026 Callobuzz. Public repository `callobuzz/cob-portal-mcp` and npm package
   `cob-portal-mcp` (0.2.0 published 2026-11-16; 0.2.1 committed and tagged, waiting for SV to push and publish).
 - npm 12 stages a publish: the version waits on npmjs.com, Account settings, Staged Packages, until SV approves it with 2FA.
-- Install: `npx -y cob-portal-mcp` from npm (pin `cob-portal-mcp@0.13.0`); `npx -y github:callobuzz/cob-portal-mcp`
+- Install: `npx -y cob-portal-mcp` from npm (pin `cob-portal-mcp@0.14.0`); `npx -y github:callobuzz/cob-portal-mcp`
   also works. `dist/` is in the package and committed, and `bin` points at `dist/cli.js`, so npx runs it with no build.
   There is no `prepare` script on purpose.
 - `prepublishOnly` runs lint, type check, tests and `check:dist`, so `npm publish` refuses a stale `dist/`.
@@ -42,9 +42,10 @@ The portal enforces the same rule on its side (a key never sends mail, approves,
 | `src/live.integration.test.ts` | Read-only checks against a real portal; skip unless `COB_PORTAL_URL` and `COB_PORTAL_KEY` are set                                                                                                                                                                                                                                                        |
 
 Tools and scopes: `whoami` (none); `list_tasks`, `get_task`, `list_actions`, `get_action`, `list_templates`,
-`list_categories` (`work:read`); `get_task_report` (`checks:read`); `add_comment` (`work:comment`); `draft_tasks`,
-`draft_checklist`, `list_drafts`, `get_draft`, `get_task_schema`, `list_block_kinds`, `preview_tasks` (`work:draft`);
-the change and record tools (`changes:read`, `changes:draft`, `records:read`). No code names a block kind: the portal's
+`list_categories`, `get_estimate`, `list_series`, `get_item_history`, `list_raised` (`work:read`); `get_task_report`
+(`checks:read`); `add_comment` (`work:comment`); `draft_tasks`, `draft_checklist`, `list_drafts`, `get_draft`,
+`replace_draft`, `withdraw_draft`, `get_task_schema`, `list_block_kinds`, `preview_tasks` (`work:draft`); `send_event`
+(`work:events`); the change and record tools (`changes:read`, `changes:draft`, `records:read`). No code names a block kind: the portal's
 `GET /api/v1/work/schema` is the one list (WP-X22, R-MCP-06).
 
 ## The portal side (another repo)

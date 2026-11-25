@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Settings, the HTTP client and the error text. The key goes out only as an Authorization header.
  * It is never put in a URL, an error message or a log line.
  */
-declare const VERSION = "0.13.0";
+declare const VERSION = "0.14.0";
 declare class PortalError extends Error {
     readonly status?: number | undefined;
     constructor(message: string, status?: number | undefined);
@@ -39,6 +39,7 @@ declare class PortalClient {
     private send;
     get<T = unknown>(path: string, query?: Query): Promise<T>;
     post<T = unknown>(path: string, body: unknown): Promise<T>;
+    put<T = unknown>(path: string, body: unknown): Promise<T>;
     me(): Promise<Me>;
 }
 
@@ -47,7 +48,7 @@ declare function growthPlanPrompt(goal: string, category: string): string;
 /** The text of the write_test_plan prompt: the plan JSON format and the rules for writing it. */
 declare function testPlanPrompt(subject: string): string;
 
-type Scope = "work:read" | "work:draft" | "work:comment" | "checks:read" | "changes:read" | "changes:draft" | "records:read";
+type Scope = "work:read" | "work:draft" | "work:comment" | "checks:read" | "changes:read" | "changes:draft" | "records:read" | "work:events";
 interface ToolContext {
     client: PortalClient;
     me: Me;
