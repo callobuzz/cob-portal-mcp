@@ -255,6 +255,7 @@ Subject: ${subject || "(the product or feature the user names)"}
 \`\`\`json
 {
   "project": "Name of the product",
+  "doneWhen": ["All high priority checks have a result.", "Every failed check has a screenshot."],
   "areas": [
     {
       "id": "A01",
@@ -301,6 +302,10 @@ Fields of a case:
 - screenshot: true or false. true when the tester must attach a screenshot as proof even on a pass. Any other value is refused with its path.
 - estimateMinutes: whole minutes the test should take on one device. Optional. Use a number, 0 or more. The portal shows it as the plan's time.
 - references: what the tester opens beside the page, such as a design to match. Optional. See below.
+
+## Done when
+doneWhen is an optional list of lines that say when the tester may hand in (at most 20 lines, each up to 300 letters).
+The portal shows them on the task and in its report. Do not send a brief in the plan yet: it is refused ("brief: not used yet").
 
 The portal reads the need of a case only from device, system and browser. It never reads the title for it. Never put a
 device, system or browser name in a case title to ask for it; use these fields. A title like "Edge cases" asks for nothing.
@@ -718,7 +723,7 @@ var ALL_TOOLS = [
   def({
     name: "draft_checklist",
     title: "Send a test plan as a check list draft",
-    description: 'Send a test plan (the plan JSON: areas, cases) as one draft task that runs the checks on devices. A person must approve it in the portal. Read the write_test_plan prompt first. For anything beyond a plain list of checks, read get_task_schema and use draft_tasks. A case asks for a device only by its fields: device (phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture and must be https too. A case may carry estimateMinutes (whole minutes, 0 or more) and screenshot (true or false); any other value is refused with its path, such as areas[i].cases[j].screenshot. url, preconditions and expected are text. If the portal finds problems, it lists each with its path, such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.',
+    description: 'Send a test plan (the plan JSON: areas, cases) as one draft task that runs the checks on devices. A person must approve it in the portal. Read the write_test_plan prompt first. For anything beyond a plain list of checks, read get_task_schema and use draft_tasks. A case asks for a device only by its fields: device (phone, tablet, laptop or both), system (iOS, iPadOS, Android, macOS, Windows, Linux) and browser (Chrome, Edge, Firefox, Safari, Samsung Internet); the portal never reads the title for it. A case may carry references, for example { "kind": "image", "label": "Design", "url": "https://.../sign-in.png", "note": "..." }: kind image, figma, link, file or html. An image link must start with https:// and open without a sign-in; an http link or a file path is refused. A link or figma link ending in .png, .jpg, .jpeg, .webp, .gif or .svg also shows as a picture and must be https too. A case may carry estimateMinutes (whole minutes, 0 or more) and screenshot (true or false); any other value is refused with its path, such as areas[i].cases[j].screenshot. url, preconditions and expected are text. The plan may carry doneWhen (a list of lines, at most 20, each up to 300 letters). If the portal finds problems, it lists each with its path, such as areas[i].cases[j].references[k].url; fix them and send the whole plan again.',
     scope: "work:draft",
     write: true,
     input: {
