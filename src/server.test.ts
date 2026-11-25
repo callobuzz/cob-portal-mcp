@@ -508,6 +508,32 @@ describe("change tools (M26)", () => {
 		expect(t).toContain("employment_types, people_add, past_days and salary_structures");
 	});
 
+	it("candidate_owners (NF-31): a draft area for the hiring right, the owner by id or email, the round or the ids as the target", async () => {
+		const { client, calls } = await connect(["changes:draft"], () => ({
+			status: 201,
+			json: { set_id: ID, status: "draft", items: [] },
+		}));
+		const body = {
+			title: "Give the open candidates to Nandini",
+			reason: "SV asked",
+			items: [
+				{
+					area: "candidate_owners",
+					kind: "update",
+					target: "round:11111111-2222-3333-4444-555555555555",
+					after: { owner: "nandini@example.com", onlyWithoutOwner: false },
+					reason: "Nandini works on this round",
+				},
+			],
+		};
+		const r = await client.callTool({ name: "draft_changes", arguments: body });
+		expect(r.isError).toBeFalsy();
+		expect((calls[0] as Call).body).toEqual(body);
+		const t = ALL_TOOLS.find((x) => x.name === "draft_changes")?.description ?? "";
+		expect(t).toContain("candidate_owners (update): target round:<id> or applications");
+		expect(t).toContain("applied as Give to");
+	});
+
 	it("turns a 404 not_ready into plain words", async () => {
 		const { client } = await connect(["changes:read"], () => ({
 			status: 404,

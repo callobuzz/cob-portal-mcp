@@ -17,6 +17,7 @@ Follows the portal's task blocks: a step holds blocks, and the client reads the 
 - `preview_tasks` (`work:draft`): checks draft tasks exactly as `draft_tasks` will and saves nothing; it answers every problem with its path, the steps as the doer will see them, the planned minutes and who may approve.
 - `get_task_report` (`checks:read`): the report of one task (steps, answers, the runs with context, result and values, how each AI help answer was made) with its proof files as short-lived links of that task's own work files. It replaces `get_check_results`.
 - `list_actions` and `get_action` (`work:read`): the action items from the reader of the portal's My tasks page (view mine or all, tabs, area, kind, due, subject, about a person, a cursor). Read only. A pool item that needs a permission outside the key's scopes stays hidden from the key.
+- The change area `candidate_owners` in `draft_changes`: give the candidates of a round (`round:<id>`) or a list of application ids to one staff member, or to nobody (shared). Approval applies it as Give to, so a candidate someone holds stays with its owner. It needs the hiring right (`hiring:decide`) of the key's person.
 
 ### Changed
 

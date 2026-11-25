@@ -210,6 +210,7 @@ const AREAS = [
 	"salary_structures",
 	"roster_plans",
 	"employment_types",
+	"candidate_owners",
 ] as const;
 
 /** The words every change tool tells the model. Nothing changes until a person approves the set in the portal. */
@@ -258,6 +259,7 @@ const DRAFT_FACTS =
 	" A shift create needs name, breakMin, halfDayMin, fullDayMin, overtimeAfterMin and overtimeRoundMin, all in minutes, and startMin and endMin in minutes from IST midnight unless it has parts." +
 	" A pattern assignment takes patternId, one of personId, managerPersonId or jobRoleId, and startsOn (IST YYYY-MM-DD) or fromJoiningDay: true (one person, also a person added earlier in the same set)." +
 	' TARGETS WITH A DAY: past_days and roster_plans take "<personId>|YYYY-MM-DD"; for a person added earlier in the same set write "$ref:<name>|YYYY-MM-DD". offers takes "person:<id or email>" or "person:$ref:<name>".' +
+	" candidate_owners (update): target round:<id> or applications; after { owner: person id or email or null (shared), applicationIds (with target applications), onlyWithoutOwner }. Approved in the portal, applied as Give to." +
 	" The shift ids of roster_plans and patterns come from read_shifts." +
 	` ADMIN KEY ONLY: ${ADMIN_ONLY_AREAS}; the pay reads read_pay_runs and read_salary_structures too. Any other key is refused with "Only the admin's key can draft this.": no new key or scope changes that.` +
 	" LIMIT: a key may make api.rate_per_minute calls a minute (60 unless the admin changed it), then waits a minute." +
