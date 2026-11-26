@@ -121,82 +121,82 @@ At start the server calls `GET /api/v1/me` and offers **only the tools whose sco
 
 ## Tools
 
-| Tool                      | Scope           | What it does                                                                                                    |
-| ------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| `whoami`                  | none            | Shows the person, the key name, its scopes and its end date.                                                    |
-| `list_tasks`              | `work:read`     | Lists tasks (`scope` mine or team, `status`, `limit`, `cursor`, `category`, `parent_id`, `assignee`, `title`).  |
-| `get_task`                | `work:read`     | Reads one task with its steps, answers, notes, category, parent and sub-task count.                             |
+| Tool                      | Scope           | What it does                                                                                                                     |
+| ------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `whoami`                  | none            | Shows the person, the key name, its scopes and its end date.                                                                     |
+| `list_tasks`              | `work:read`     | Lists tasks (`scope` mine or team, `status`, `limit`, `cursor`, `category`, `parent_id`, `assignee`, `title`).                   |
+| `get_task`                | `work:read`     | Reads one task with its steps, answers, notes, category, parent and sub-task count.                                              |
 | `list_actions`            | `work:read`     | Lists action items as on My tasks (`view` mine, team or all, `tab`, `area`, `kind`, `due`, `subject`, `about_person`, `cursor`). |
-| `get_action`              | `work:read`     | Reads one action item in your view (`action_id`). Read only.                                                    |
-| `list_templates`          | `work:read`     | Lists the published task templates, with their category. `library: true` lists only the template library.      |
-| `get_task_schema`         | `work:draft`    | Reads what a task is made of: every block kind with its status, options and example, fields, limits. First.     |
-| `list_block_kinds`        | `work:draft`    | Reads only the block kinds, each with its status, option schema and example.                                    |
-| `preview_tasks`           | `work:draft`    | Checks draft tasks as `draft_tasks` will and saves nothing: problems with paths, the doer's view, minutes.      |
-| `list_categories`         | `work:read`     | Lists the task categories the portal offers.                                                                    |
-| `get_task_report`         | `checks:read`   | Reads the report of a task: steps, answers, runs, AI help ways, proof as short-lived links of its own files.    |
-| `add_comment`             | `work:comment`  | Writes a note on a task.                                                                                        |
-| `draft_tasks`             | `work:draft`    | Sends a batch of draft tasks. A batch can hold main tasks with their sub-tasks (see below).                     |
-| `draft_checklist`         | `work:draft`    | Sends a test plan (plan JSON) as one draft task that runs the checks on devices.                                |
-| `list_drafts`             | `work:draft`    | Lists the draft batches you sent.                                                                               |
-| `get_draft`               | `work:draft`    | Reads one draft batch, with the state, category and parent of each draft.                                       |
-| `replace_draft`           | `work:draft`    | Replaces every draft of your batch while it waits whole. The batch id stays; a decided draft blocks it.         |
-| `withdraw_draft`          | `work:draft`    | Takes back your batch while it waits whole, with a reason.                                                      |
-| `get_estimate`            | `work:read`     | Reads the learned time of a template, one of its steps or an item kind. Only a suggestion.                      |
-| `list_series`             | `work:read`     | Lists the active task series: code, name, owner, default template, tasks made, newest refs (`q`).               |
-| `get_item_history`        | `work:read`     | Reads the history grid of one step of a series: each item's result per ref (`series`, `step`, `items`, `refs`). |
-| `list_raised`             | `work:read`     | Lists the tasks raised from the runs of a series, with their state (`series`, `state`).                         |
-| `send_event`              | `work:events`   | Sends one event of a series (`series`, `event`, `ref`, `payload`). The same event twice changes nothing.        |
-| `list_change_areas`       | `changes:read`  | Lists the areas you may draft for, the kinds of change and the shape of each value. Call it first.              |
-| `read_settings`           | `changes:read`  | Reads settings (`group`, `search`, `changed_only`).                                                             |
-| `read_job_roles`          | `changes:read`  | Reads job roles with their responsibilities.                                                                    |
-| `read_people`             | `changes:read`  | Reads people: roles, designation, manager, `hasPhoto` and `photoWaiting` (`person`, `search`).                  |
-| `read_rounds`             | `changes:read`  | Reads hiring rounds, each with its phone round way (`phoneMode`).                                               |
-| `read_leave_types`        | `changes:read`  | Reads leave types.                                                                                              |
-| `read_resources`          | `changes:read`  | Reads resources, where to work (`search`, `kind`, `archived`, `page`). Logins show as labels only.              |
-| `read_series`             | `changes:read`  | Reads task series as `work_series` drafts them (`search`, `archived`).                                          |
-| `read_triggers`           | `changes:read`  | Reads the rules that make tasks from events (`series`).                                                         |
-| `read_offers`             | `changes:read`  | Reads offer letters (`person`, `application`, `status`, `search`), hourly rate in paise. Admin key only.        |
-| `read_offer_templates`    | `changes:read`  | Reads the offer letter template: sections, fields, defaults. Admin key only.                                    |
-| `read_holidays`           | `changes:read`  | Reads holidays (`year`).                                                                                        |
-| `read_shifts`             | `changes:read`  | Reads shifts and shift patterns.                                                                                |
-| `read_checkin_places`     | `changes:read`  | Reads offices and the check-in place settings.                                                                  |
-| `read_templates_full`     | `changes:read`  | Reads task templates with their settings. A schedule is a rule in `work_triggers` (series SCH).                 |
-| `read_access_roles`       | `changes:read`  | Reads access roles with their permissions and holders. Admin key only.                                          |
-| `read_access_presets`     | `changes:read`  | Reads the permissions each job role, designation and department gives. Admin key only.                          |
-| `read_person_access`      | `changes:read`  | Reads what one person may do and why (`person`). Admin key only.                                                |
-| `read_access_holders`     | `changes:read`  | Reads who holds one permission (`code`), and where it comes from. Admin key only.                               |
-| `read_worktime_rules`     | `changes:read`  | Reads the work time switches the admin set per person (unanswered cards, window kind). Admin key only.          |
-| `read_departments`        | `changes:read`  | Reads departments with their parent, head and status (`status`, `search`).                                      |
-| `read_grades`             | `changes:read`  | Reads grades with their rank and salary band (paise). The band shows only to keys with pay access.              |
-| `read_role_changes`       | `changes:read`  | Reads job role changes (`person`, `status`) with their before and after values.                                 |
-| `read_day_windows`        | `changes:read`  | Reads the work time window of each day (`person`, `from`, `to`; IST days, minutes from midnight).               |
-| `read_employment_types`   | `changes:read`  | Reads employment types: pay kind (marks or hours), switches, holders. Admin key only.                           |
-| `read_new_person_choices` | `changes:read`  | Reads the types for adding a person (`payKind`, `payKindMeans`), job roles, next code. Admin key only.          |
-| `read_worktime_cards`     | `records:read`  | Reads work time cards: overtime windows, late runs, corrections (`id`, `person`, `status`, `kind`, ...).        |
-| `read_past_days`          | `records:read`  | Reads the hours entered for days of one person (`person`, `from`, `to`). One page.                              |
-| `read_no_window_people`   | `records:read`  | Reads people with no work time window (`from`, `to`, `person`). One page.                                       |
-| `read_candidates`         | `records:read`  | Reads hiring candidates (`q`, `round`, `status`). One page.                                                     |
-| `read_applications`       | `records:read`  | Reads applications: owner, hold, message, closed account    (`id`, `person`, `round`, `status`).                |
-| `read_holiday_picks`      | `records:read`  | Reads one person's holidays of a year: state of each day, quota, used, the final (`person`, `year`).            |
-| `read_setup_items`        | `records:read`  | Reads the set-up items of the key's own person (the admin's key: the admin list too). One page.                 |
-| `read_leave_balances`     | `records:read`  | Reads leave balances in days (`person`, `as_of`). One page.                                                     |
-| `read_leave_requests`     | `records:read`  | Reads leave requests (`person`, `status`, `from`, `to`). One page.                                              |
-| `read_attendance_days`    | `records:read`  | Reads the one record of each day of one person: mark or hours (`person`, `from`, `to`). One page.               |
-| `read_sandwiches`         | `records:read`  | Reads absences not informed on time, the sandwich rule (`person`, `state`, `from`, `to`). One page.             |
-| `read_wallet_hours`       | `records:read`  | Reads the hours of hourly people, paid into the wallet (`person`, `from`, `to`), paise. One page.               |
-| `read_checkins`           | `records:read`  | Reads check-ins without the photo (`person`, `status`, `from`, `to`). One page.                                 |
-| `read_roster_days`        | `records:read`  | Reads roster day plans (`person`, `from`, `to`). One page.                                                      |
-| `read_pay_runs`           | `records:read`  | Reads pay runs (`id`, `kind`, `status`), money in paise. Admin key only. One page.                              |
-| `read_salary_structures`  | `records:read`  | Reads salary structures (`person`), money in paise. Admin key only. One page.                                   |
-| `read_presence`           | `records:read`  | Reads who is online, or one person's timeline for one day (`person`, `day`).                                    |
-| `read_tests`              | `records:read`  | Reads the test library, or who sat which test (`view`, `person`, `status`). One page.                           |
-| `read_targets`            | `records:read`  | Reads the targets of one person (`person`).                                                                     |
-| `read_letters`            | `records:read`  | Reads letters issued to people (`person`). Titles and status only. One page.                                    |
-| `read_documents`          | `records:read`  | Reads the documents of one person (`person`). Names and status only. One page.                                  |
-| `draft_changes`           | `changes:draft` | Drafts one change set (title, reason, items). Nothing changes until a person approves it.                       |
-| `get_change_set`          | `changes:draft` | Reads one set you drafted, with the lines and status of each item.                                              |
-| `list_change_sets`        | `changes:draft` | Lists the sets you drafted, newest first.                                                                       |
-| `withdraw_change_set`     | `changes:draft` | Withdraws a set that still waits for review.                                                                    |
+| `get_action`              | `work:read`     | Reads one action item in your view (`action_id`). Read only.                                                                     |
+| `list_templates`          | `work:read`     | Lists the published task templates, with their category. `library: true` lists only the template library.                        |
+| `get_task_schema`         | `work:draft`    | Reads what a task is made of: every block kind with its status, options and example, fields, limits. First.                      |
+| `list_block_kinds`        | `work:draft`    | Reads only the block kinds, each with its status, option schema and example.                                                     |
+| `preview_tasks`           | `work:draft`    | Checks draft tasks as `draft_tasks` will and saves nothing: problems with paths, the doer's view, minutes.                       |
+| `list_categories`         | `work:read`     | Lists the task categories the portal offers.                                                                                     |
+| `get_task_report`         | `checks:read`   | Reads the report of a task: steps, answers, runs, AI help ways, proof as short-lived links of its own files.                     |
+| `add_comment`             | `work:comment`  | Writes a note on a task.                                                                                                         |
+| `draft_tasks`             | `work:draft`    | Sends a batch of draft tasks. A batch can hold main tasks with their sub-tasks (see below).                                      |
+| `draft_checklist`         | `work:draft`    | Sends a test plan (plan JSON) as one draft task that runs the checks on devices.                                                 |
+| `list_drafts`             | `work:draft`    | Lists the draft batches you sent.                                                                                                |
+| `get_draft`               | `work:draft`    | Reads one draft batch, with the state, category and parent of each draft.                                                        |
+| `replace_draft`           | `work:draft`    | Replaces every draft of your batch while it waits whole. The batch id stays; a decided draft blocks it.                          |
+| `withdraw_draft`          | `work:draft`    | Takes back your batch while it waits whole, with a reason.                                                                       |
+| `get_estimate`            | `work:read`     | Reads the learned time of a template, one of its steps or an item kind. Only a suggestion.                                       |
+| `list_series`             | `work:read`     | Lists the active task series: code, name, owner, default template, tasks made, newest refs (`q`).                                |
+| `get_item_history`        | `work:read`     | Reads the history grid of one step of a series: each item's result per ref (`series`, `step`, `items`, `refs`).                  |
+| `list_raised`             | `work:read`     | Lists the tasks raised from the runs of a series, with their state (`series`, `state`).                                          |
+| `send_event`              | `work:events`   | Sends one event of a series (`series`, `event`, `ref`, `payload`). The same event twice changes nothing.                         |
+| `list_change_areas`       | `changes:read`  | Lists the areas you may draft for, the kinds of change and the shape of each value. Call it first.                               |
+| `read_settings`           | `changes:read`  | Reads settings (`group`, `search`, `changed_only`).                                                                              |
+| `read_job_roles`          | `changes:read`  | Reads job roles with their responsibilities.                                                                                     |
+| `read_people`             | `changes:read`  | Reads people: roles, designation, manager, `hasPhoto` and `photoWaiting` (`person`, `search`).                                   |
+| `read_rounds`             | `changes:read`  | Reads hiring rounds, each with its phone round way (`phoneMode`).                                                                |
+| `read_leave_types`        | `changes:read`  | Reads leave types.                                                                                                               |
+| `read_resources`          | `changes:read`  | Reads resources, where to work (`search`, `kind`, `archived`, `page`). Logins show as labels only.                               |
+| `read_series`             | `changes:read`  | Reads task series as `work_series` drafts them (`search`, `archived`).                                                           |
+| `read_triggers`           | `changes:read`  | Reads the rules that make tasks from events (`series`).                                                                          |
+| `read_offers`             | `changes:read`  | Reads offer letters (`person`, `application`, `status`, `search`), hourly rate in paise. Admin key only.                         |
+| `read_offer_templates`    | `changes:read`  | Reads the offer letter template: sections, fields, defaults. Admin key only.                                                     |
+| `read_holidays`           | `changes:read`  | Reads holidays (`year`).                                                                                                         |
+| `read_shifts`             | `changes:read`  | Reads shifts and shift patterns.                                                                                                 |
+| `read_checkin_places`     | `changes:read`  | Reads offices and the check-in place settings.                                                                                   |
+| `read_templates_full`     | `changes:read`  | Reads task templates with their settings. A schedule is a rule in `work_triggers` (series SCH).                                  |
+| `read_access_roles`       | `changes:read`  | Reads access roles with their permissions and holders. Admin key only.                                                           |
+| `read_access_presets`     | `changes:read`  | Reads the permissions each job role, designation and department gives. Admin key only.                                           |
+| `read_person_access`      | `changes:read`  | Reads what one person may do and why (`person`). Admin key only.                                                                 |
+| `read_access_holders`     | `changes:read`  | Reads who holds one permission (`code`), and where it comes from. Admin key only.                                                |
+| `read_worktime_rules`     | `changes:read`  | Reads the work time switches the admin set per person (unanswered cards, window kind). Admin key only.                           |
+| `read_departments`        | `changes:read`  | Reads departments with their parent, head and status (`status`, `search`).                                                       |
+| `read_grades`             | `changes:read`  | Reads grades with their rank and salary band (paise). The band shows only to keys with pay access.                               |
+| `read_role_changes`       | `changes:read`  | Reads job role changes (`person`, `status`) with their before and after values.                                                  |
+| `read_day_windows`        | `changes:read`  | Reads the work time window of each day (`person`, `from`, `to`; IST days, minutes from midnight).                                |
+| `read_employment_types`   | `changes:read`  | Reads employment types: pay kind (marks or hours), switches, holders. Admin key only.                                            |
+| `read_new_person_choices` | `changes:read`  | Reads the types for adding a person (`payKind`, `payKindMeans`), job roles, next code. Admin key only.                           |
+| `read_worktime_cards`     | `records:read`  | Reads work time cards: overtime windows, late runs, corrections (`id`, `person`, `status`, `kind`, ...).                         |
+| `read_past_days`          | `records:read`  | Reads the hours entered for days of one person (`person`, `from`, `to`). One page.                                               |
+| `read_no_window_people`   | `records:read`  | Reads people with no work time window (`from`, `to`, `person`). One page.                                                        |
+| `read_candidates`         | `records:read`  | Reads hiring candidates (`q`, `round`, `status`). One page.                                                                      |
+| `read_applications`       | `records:read`  | Reads applications: owner, hold, message, closed account    (`id`, `person`, `round`, `status`).                                 |
+| `read_holiday_picks`      | `records:read`  | Reads one person's holidays of a year: state of each day, quota, used, the final (`person`, `year`).                             |
+| `read_setup_items`        | `records:read`  | Reads the set-up items of the key's own person (the admin's key: the admin list too). One page.                                  |
+| `read_leave_balances`     | `records:read`  | Reads leave balances in days (`person`, `as_of`). One page.                                                                      |
+| `read_leave_requests`     | `records:read`  | Reads leave requests (`person`, `status`, `from`, `to`). One page.                                                               |
+| `read_attendance_days`    | `records:read`  | Reads the one record of each day of one person: mark or hours (`person`, `from`, `to`). One page.                                |
+| `read_sandwiches`         | `records:read`  | Reads absences not informed on time, the sandwich rule (`person`, `state`, `from`, `to`). One page.                              |
+| `read_wallet_hours`       | `records:read`  | Reads the hours of hourly people, paid into the wallet (`person`, `from`, `to`), paise. One page.                                |
+| `read_checkins`           | `records:read`  | Reads check-ins without the photo (`person`, `status`, `from`, `to`). One page.                                                  |
+| `read_roster_days`        | `records:read`  | Reads roster day plans (`person`, `from`, `to`). One page.                                                                       |
+| `read_pay_runs`           | `records:read`  | Reads pay runs (`id`, `kind`, `status`), money in paise. Admin key only. One page.                                               |
+| `read_salary_structures`  | `records:read`  | Reads salary structures (`person`), money in paise. Admin key only. One page.                                                    |
+| `read_presence`           | `records:read`  | Reads who is online, or one person's timeline for one day (`person`, `day`).                                                     |
+| `read_tests`              | `records:read`  | Reads the test library, or who sat which test (`view`, `person`, `status`). One page.                                            |
+| `read_targets`            | `records:read`  | Reads the targets of one person (`person`).                                                                                      |
+| `read_letters`            | `records:read`  | Reads letters issued to people (`person`). Titles and status only. One page.                                                     |
+| `read_documents`          | `records:read`  | Reads the documents of one person (`person`). Names and status only. One page.                                                   |
+| `draft_changes`           | `changes:draft` | Drafts one change set (title, reason, items). Nothing changes until a person approves it.                                        |
+| `get_change_set`          | `changes:draft` | Reads one set you drafted, with the lines and status of each item.                                                               |
+| `list_change_sets`        | `changes:draft` | Lists the sets you drafted, newest first.                                                                                        |
+| `withdraw_change_set`     | `changes:draft` | Withdraws a set that still waits for review.                                                                                     |
 
 Every POST carries a new `Idempotency-Key` (a UUID for each tool call), so a repeated call does not make a second draft.
 
